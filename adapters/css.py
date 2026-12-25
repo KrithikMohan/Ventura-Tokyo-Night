@@ -73,12 +73,15 @@ def gtk(c, version):
         # BackgroundImageFillsButton() returns false (no forced background-size: contain).
         edge = r + 0.5
         bg_size = min(w, int(math.ceil(edge)) * 2 + 2)
-        # Shift BOTH X and Y by +subpixel_x so the circle stays perfectly circular
-        # (no 13x14 vertical elongation from asymmetric X=+0.5, Y=0.0 offsets).
-        cx_shift = bg_size / 2.0 + subpixel_x
-        cy_shift = bg_size / 2.0 + subpixel_x
-        dcx_shift = bg_size / 2.0 + default_subpixel_x
-        dcy_shift = bg_size / 2.0 + default_subpixel_x
+        # Center strictly on integer pixel grid intersection (bg_size / 2 = 8.0)
+        # rather than +0.5px pixel center (8.5). At 1x scale, pixel-center radial
+        # gradients produce single-pixel cardinal tips (odd 13px cross/diamond);
+        # grid-intersection centering yields balanced 2-pixel caps matching the
+        # approved Firefox/GTK3 SVG circle (cx=10, cy=10, r=6.5 in 20x20).
+        cx_shift = bg_size / 2.0
+        cy_shift = bg_size / 2.0
+        dcx_shift = bg_size / 2.0
+        dcy_shift = bg_size / 2.0
         # Spacing and left-edge alignment match the canonical GNOME Settings reference.
         rules.append(f"""windowcontrols {{
     border-spacing: {g['gtk4_border_spacing']}px;
@@ -131,6 +134,9 @@ windowcontrols.start {{
             ('header-bar', close_ml, inter_ml, cx_shift, cy_shift),
             ('default-decoration', default_close_ml, default_inter_ml, dcx_shift, dcy_shift),
         ):
+            # Measured live at 1x vs PyCharm (cy=19.00): Chromium GTK4 header-bar
+            # with 8x8 grid-aligned circle sits at cy=17.00 (2px too high).
+            top_shift = ' margin-top: 2px;' if hdr_cls == 'header-bar' else ''
             chrom_root = f'window.background.csd headerbar.{hdr_cls}.titlebar > windowcontrols:not(.start):not(.end)'
             for name in BUTTONS:
                 ml = c_ml if name == 'close' else i_ml
@@ -138,7 +144,7 @@ windowcontrols.start {{
                 inactive_c = _radial_circle(color(c, name, True), r, cx_s, cy_s)
                 btn = f'{chrom_root} > button.titlebutton.{name}:not(.raised)'
                 rules.append(f"""{btn} {{
-    margin-left: {ml}px;
+    margin-left: {ml}px;{top_shift}
     background-image: {circle_c};
     background-size: {bg_size}px {bg_size}px;
 }}
@@ -209,12 +215,16 @@ headerbar > box.left > {btn}:first-child {{ margin-left: {offset}px; }}""")
             ('header-bar', close_ml, inter_ml),
             ('default-decoration', default_close_ml, default_inter_ml),
         ):
+            # Measured live at 1x vs PyCharm (cy=19.00): Electron/Slack GTK3
+            # default-decoration sits at cy=17.00 (2px too high; Adwaita stock
+            # button min-height is 26px vs Ventura's 20px).
+            mt = ' margin-top: 2px;' if hdr_cls == 'default-decoration' else ''
             chrom_gtk3 = f'window.background.csd headerbar.{hdr_cls}.titlebar > windowcontrols'
             rules.append(
-                f'{chrom_gtk3} > button.titlebutton.close {{ margin-left: {c_ml}px; }}\n'
-                f'{chrom_gtk3} > button.titlebutton.minimize {{ margin-left: {i_ml}px; }}\n'
-                f'{chrom_gtk3} > button.titlebutton.maximize {{ margin-left: {i_ml}px; }}\n'
-                f'{chrom_gtk3} > button.titlebutton.restore {{ margin-left: {i_ml}px; }}'
+                f'{chrom_gtk3} > button.titlebutton.close {{ margin-left: {c_ml}px;{mt} }}\n'
+                f'{chrom_gtk3} > button.titlebutton.minimize {{ margin-left: {i_ml}px;{mt} }}\n'
+                f'{chrom_gtk3} > button.titlebutton.maximize {{ margin-left: {i_ml}px;{mt} }}\n'
+                f'{chrom_gtk3} > button.titlebutton.restore {{ margin-left: {i_ml}px;{mt} }}'
             )
     result = '\n\n'.join(rules) + '\n'
     if version == 3:

@@ -114,44 +114,38 @@ def _format_rule(selector, props, trace=None, include_trace=True):
 
 
 def compile_gnome_shell_css(tokens, *, solid_fallback=None, include_trace=True):
-    """Compile Phase 2 GNOME Shell CSS (shared stage typography + top bar).
+    """Compile minimal Phase 2 GNOME Shell CSS.
 
-    Keeps the top bar completely transparent (zero tint, gradient, or blur),
-    preserves native workspace pill/dots, centered clock/date, and right-aligned
-    Android 16 Pixel status icons (16-18 logical px), without introducing an
-    Activities label or application name.
+    Preserves GNOME Shell 51.2 foreground colors (#ffffff / #fafafb), opacity,
+    workspace indicator contrast/animation, panel height, padding, spacing,
+    font size, and native icon-size (1.091em). Only adjusts:
+      1. Panel background to fully transparent (across all panel modes).
+      2. Font family directly to Roboto (avoiding StThemeNode fallback-list parse errors).
+      3. Clock font-weight to medium (500) rather than bold.
+    Status icon artwork is replaced separately by the Shell-scoped companion
+    extension (`gnome-shell-icons`).
     """
     validate_tokens(tokens)
     if solid_fallback is None:
         solid_fallback = bool(tokens['surfaces'].get('solid_fallback', False))
 
-    typo = tokens['typography']
-    geom = tokens['geometry']
     font_css = font_family_css(tokens)
 
     def tok(section, key):
         raw = tokens['components'][section][key]
         return resolve_value(tokens, raw)
 
-    panel_fg, panel_fg_src = tok('panel', 'fg')
-    panel_fg2, panel_fg2_src = tok('panel', 'fg_secondary')
-    panel_hover, panel_hover_src = tok('panel', 'hover_bg')
-    panel_active, panel_active_src = tok('panel', 'active_bg')
-    ws_active, ws_active_src = tok('panel', 'workspace_active')
-    ws_inactive, ws_inactive_src = tok('panel', 'workspace_inactive')
-    privacy_color, privacy_src = tok('panel', 'privacy_indicator')
-    rec_color, rec_src = tok('panel', 'screen_recording')
-
-    # Solid fallback token preview is emitted as metadata so Phase 3 surfaces
-    # switch seamlessly without touching panel transparency.
+    # Solid fallback token metadata stays emitted for Phase 3 surfaces.
     qs_bg_key = 'bg_solid' if solid_fallback else 'bg'
     qs_bg, qs_bg_src = tok('quick_settings', qs_bg_key)
     frost_bg_key = 'bg_solid' if solid_fallback else 'bg'
     frost_bg, frost_bg_src = tok('frosted_surface', frost_bg_key)
 
     header = [
-        '/* Ventura Tokyo Night — GNOME Shell stylesheet (Phase 2: Semantic Base + Top Bar) */',
+        '/* Ventura Tokyo Night — GNOME Shell stylesheet (Phase 2: Minimal Transparent Top Bar) */',
         f'/* Generated from theme/tokens.json (schema v{tokens["schema_version"]}) — do not edit by hand. */',
+        '/* Native GNOME Shell 51.2 white foreground, opacity, workspace dots, panel height, */',
+        '/* padding, spacing, font size, and icon sizes are left untouched. */',
         f'/* mode: {"solid-fallback" if solid_fallback else "frosted-tint"} | qs={qs_bg} ({qs_bg_src}) | frosted={frost_bg} ({frost_bg_src}) */',
         '/* NOTE: Disable gradienttopbar@pshow.org for a fully transparent top bar. */',
         '',
@@ -159,18 +153,15 @@ def compile_gnome_shell_css(tokens, *, solid_fallback=None, include_trace=True):
 
     rules = [
         _format_rule(
-            'stage',
+            'stage, #panel',
             [
                 ('font-family', font_css),
-                ('font-size', f'{typo["panel_font_size_pt"]}pt'),
-                ('color', panel_fg),
             ],
-            trace='typography.shell_font_stack, typography.panel_font_size_pt, components.panel.fg',
+            trace='typography.shell_font_stack',
             include_trace=include_trace,
         ),
-        # Fully transparent top bar — no tint, no gradient, no border, no shadow.
         _format_rule(
-            '#panel',
+            '#panel,\n#panel:overview,\n#panel.unlock-screen,\n#panel.login-screen,\n#panel.lock-screen',
             [
                 ('background-color', 'transparent'),
                 ('background-gradient-direction', 'none'),
@@ -178,160 +169,16 @@ def compile_gnome_shell_css(tokens, *, solid_fallback=None, include_trace=True):
                 ('background-gradient-end', 'transparent'),
                 ('border', 'none'),
                 ('box-shadow', 'none'),
-                ('font-family', font_css),
-                ('font-size', f'{typo["panel_font_size_pt"]}pt'),
-                ('font-weight', str(typo['panel_font_weight'])),
-                ('height', f'{geom["panel_height_em"]}em'),
-                ('color', panel_fg),
-                ('transition-duration', '200ms'),
             ],
-            trace=f'surfaces.panel_opacity (0.0), geometry.panel_height_em, {panel_fg_src}',
+            trace='surfaces.panel_opacity (0.0)',
             include_trace=include_trace,
         ),
         _format_rule(
-            '#panel:overview, #panel.unlock-screen, #panel.login-screen, #panel.lock-screen',
+            '#panel .panel-button.clock-display,\n#panel .panel-button.clock-display .clock',
             [
-                ('background-color', 'transparent'),
-                ('background-gradient-direction', 'none'),
-                ('box-shadow', 'none'),
+                ('font-weight', '500'),
             ],
-            trace='surfaces.panel_opacity (0.0) across panel modes',
-            include_trace=include_trace,
-        ),
-        # Preserve compact native panel buttons (no Activities text/app name introduced).
-        _format_rule(
-            '#panel .panel-button',
-            [
-                ('color', panel_fg),
-                ('font-weight', str(typo['panel_font_weight'])),
-                ('background-color', 'transparent'),
-                ('border-radius', f'{geom["panel_button_radius_px"]}px'),
-                ('margin', f'{geom["panel_button_margin_y_px"]}px 2px'),
-                ('padding', f'0 {geom["panel_button_padding_x_px"]}px'),
-                ('-natural-hpadding', f'{geom["panel_button_padding_x_px"]}px'),
-                ('-minimum-hpadding', '4px'),
-                ('box-shadow', 'none'),
-                ('transition-duration', '150ms'),
-            ],
-            trace='geometry.panel_button_*, components.panel.fg',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .panel-button:hover',
-            [
-                ('background-color', panel_hover),
-                ('box-shadow', 'none'),
-            ],
-            trace=panel_hover_src,
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .panel-button:active, #panel .panel-button:checked, #panel .panel-button:focus',
-            [
-                ('background-color', panel_active),
-                ('box-shadow', 'none'),
-            ],
-            trace=panel_active_src,
-            include_trace=include_trace,
-        ),
-        # Centered clock & date (compact, crisp tabular feel without mobile bloat).
-        _format_rule(
-            '#panel .clock-display, #panel .clock',
-            [
-                ('font-family', font_css),
-                ('font-size', f'{typo["panel_font_size_pt"]}pt'),
-                ('font-weight', str(typo['clock_font_weight'])),
-                ('color', panel_fg),
-            ],
-            trace='typography.shell_font_stack, typography.clock_font_weight, components.panel.fg',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .clock-display .clock',
-            [
-                ('margin', '0'),
-                ('padding', '0 4px'),
-                ('background-color', 'transparent'),
-                ('box-shadow', 'none'),
-            ],
-            trace='components.panel.bg (keep clock pill flat on transparent bar)',
-            include_trace=include_trace,
-        ),
-        # Left native workspace pill and dots (no Activities label introduced).
-        _format_rule(
-            '#panel #panelActivities',
-            [
-                ('background-color', 'transparent'),
-                ('padding', f'0 {geom["panel_button_padding_x_px"]}px'),
-            ],
-            trace='components.panel.workspace_*',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .workspace-dot',
-            [
-                ('border-radius', '999px'),
-                ('min-width', f'{geom["workspace_dot_size_px"]}px'),
-                ('min-height', f'{geom["workspace_dot_size_px"]}px'),
-                ('margin', f'0 {geom["workspace_dot_spacing_px"] // 2}px'),
-                ('background-color', ws_inactive),
-                ('transition-duration', '150ms'),
-            ],
-            trace=f'geometry.workspace_dot_*, {ws_inactive_src}',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .workspace-dot.active, #panel .workspace-dot:checked',
-            [
-                ('min-width', f'{geom["workspace_pill_width_px"]}px'),
-                ('background-color', ws_active),
-            ],
-            trace=f'geometry.workspace_pill_width_px, {ws_active_src}',
-            include_trace=include_trace,
-        ),
-        # Right-aligned Pixel Android 16 status icons (16-18 logical px, monochromatic).
-        _format_rule(
-            '#panel .system-status-icon',
-            [
-                ('icon-size', f'{geom["status_icon_size_px"]}px'),
-                ('padding', '0 3px'),
-                ('color', panel_fg),
-                ('-st-icon-style', 'symbolic'),
-            ],
-            trace=f'geometry.status_icon_size_px, {panel_fg_src}',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .panel-status-indicators-box, #panel .panel-status-menu-box',
-            [
-                ('spacing', f'{geom["panel_indicator_spacing_px"] // 2}px'),
-            ],
-            trace='geometry.panel_indicator_spacing_px',
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .panel-button .privacy-indicator',
-            [
-                ('color', privacy_color),
-            ],
-            trace=privacy_src,
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .screencast-indicator, #panel .remote-access-indicator',
-            [
-                ('color', rec_color),
-            ],
-            trace=rec_src,
-            include_trace=include_trace,
-        ),
-        _format_rule(
-            '#panel .panel-button.clock-display .messages-indicator-icon',
-            [
-                ('icon-size', '12px'),
-                ('color', panel_fg2),
-            ],
-            trace=panel_fg2_src,
+            trace='typography.clock_font_weight (medium)',
             include_trace=include_trace,
         ),
     ]

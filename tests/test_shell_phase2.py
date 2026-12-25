@@ -56,10 +56,10 @@ class ShellPhase2Tests(unittest.TestCase):
     def test_semantic_tokens_and_traceability(self):
         tokens = load_tokens()
         val, trace = resolve_value(tokens, '$components.quick_settings.bg')
-        self.assertEqual(val, 'rgba(26, 27, 38, 0.70)')
+        self.assertEqual(val, 'rgba(26, 27, 38, 0.88)')
         self.assertIn('palette.bg', trace)
         val_frost, _ = resolve_value(tokens, '$components.frosted_surface.bg')
-        self.assertEqual(val_frost, 'rgba(26, 27, 38, 0.60)')
+        self.assertEqual(val_frost, 'rgba(26, 27, 38, 0.86)')
 
         bad = json.loads(json.dumps(tokens))
         bad['palette']['accent'] = 'purple'
@@ -75,16 +75,24 @@ class ShellPhase2Tests(unittest.TestCase):
         tokens = load_tokens()
         css = compile_gnome_shell_css(tokens)
         self.assertIn('/* src:', css)
-        self.assertIn('Roboto, "Adwaita Sans", "Noto Sans", sans-serif', css)
+        self.assertIn('font-family: Roboto;', css)
         self.assertIn('background-color: transparent;', css)
         self.assertIn('background-gradient-direction: none;', css)
-        self.assertIn('#panel .workspace-dot', css)
-        self.assertIn('#panel .system-status-icon', css)
-        self.assertIn('-st-icon-style: symbolic;', css)
-        self.assertIn('icon-size: 16px;', css)
-        self.assertIn('qs=rgba(26, 27, 38, 0.70)', css)
-        self.assertIn('frosted=rgba(26, 27, 38, 0.60)', css)
+        self.assertIn('qs=rgba(26, 27, 38, 0.88)', css)
+        self.assertIn('frosted=rgba(26, 27, 38, 0.86)', css)
         self.assertIn('gradienttopbar@pshow.org', css)
+        # Phase 2 only touches panel background, font-family: Roboto, and clock weight (500);
+        # native colors, opacity, height, padding, spacing, dots, and icon-size stay untouched.
+        self.assertIn('font-weight: 500;', css)
+        code_lines = [ln for ln in css.splitlines() if not ln.lstrip().startswith('/*')]
+        code = '\n'.join(code_lines)
+        for forbidden in (
+            'color: #', 'color: rgba', 'font-size:', 'icon-size:',
+            'padding:', 'margin:', 'height:', 'spacing:',
+            '-natural-hpadding:', '-minimum-hpadding:', '.workspace-dot',
+            '.system-status-icon', '.messages-indicator',
+        ):
+            self.assertNotIn(forbidden, code, f'Phase 2 CSS must not override {forbidden!r}')
 
         solid_css = compile_gnome_shell_css(tokens, solid_fallback=True)
         self.assertIn('mode: solid-fallback', solid_css)
@@ -122,8 +130,14 @@ class ShellPhase2Tests(unittest.TestCase):
         self.assertIn('load_stylesheet', ext_js)
         self.assertIn('unload_stylesheet', ext_js)
         self.assertIn('_stylesheetLoadedByUs', ext_js)
-        # Shell-scoped St.Icon replacement & complete restoration on disable().
+        # Shell-scoped St.Icon replacement (handles both icon-name and Gio.ThemedIcon gicon)
+        # & complete restoration on disable().
         self.assertIn('Gio.FileIcon.new', ext_js)
+        self.assertIn('notify::gicon', ext_js)
+        self.assertIn('notify::icon-name', ext_js)
+        self.assertIn('Gio.ThemedIcon', ext_js)
+        self.assertIn('notifyNameId', ext_js)
+        self.assertIn('notifyGiconId', ext_js)
         self.assertIn('_trackedIcons', ext_js)
         self.assertIn('_applying', ext_js)
         self.assertIn('origGicon', ext_js)

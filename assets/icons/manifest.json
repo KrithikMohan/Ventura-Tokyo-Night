@@ -20,12 +20,14 @@
       "upstream": "ic_qs_wifi_disconnected.xml"
     },
     "audio-volume-high-symbolic": {
-      "source": "aosp",
-      "upstream": "ic_volume_media.xml"
+      "source": "ms",
+      "upstream": "volume_up",
+      "optical_viewbox": "90 -870 780 780"
     },
     "audio-volume-muted-symbolic": {
-      "source": "aosp",
-      "upstream": "ic_volume_media_mute.xml"
+      "source": "ms",
+      "upstream": "volume_off",
+      "optical_viewbox": "90 -870 780 780"
     },
     "microphone-sensitivity-high-symbolic": {
       "source": "aosp",
@@ -33,127 +35,165 @@
     },
     "microphone-sensitivity-muted-symbolic": {
       "source": "aosp",
-      "upstream": "ic_mic_off.xml"
+      "upstream": "ic_mic_off.xml",
+      "original_viewbox": "0 0 24 24",
+      "optical_viewbox": "0.4 1.43 21.7 21.7"
     },
     "camera-video-symbolic": {
       "source": "aosp",
-      "upstream": "ic_videocam.xml"
+      "upstream": "ic_videocam.xml",
+      "original_viewbox": "0 0 48 48",
+      "optical_viewbox": "2.9 2.9 42.2 42.2"
     },
     "camera-disabled-symbolic": {
       "source": "aosp",
-      "upstream": "ic_videocam_off.xml"
+      "upstream": "ic_videocam_off.xml",
+      "original_viewbox": "0 0 24 24",
+      "optical_viewbox": "1.33 1.24 20.4 20.4"
     },
     "display-brightness-symbolic": {
       "source": "aosp",
-      "upstream": "ic_brightness_full.xml"
+      "upstream": "ic_brightness_full.xml",
+      "original_viewbox": "0 0 24 24",
+      "optical_viewbox": "2.2 2.2 19.6 19.6"
     },
     "preferences-system-symbolic": {
       "source": "aosp",
-      "upstream": "ic_settings_24dp.xml"
+      "upstream": "ic_settings_24dp.xml",
+      "original_viewbox": "0 0 24.0 24.0",
+      "optical_viewbox": "1.25 1.25 21.5 21.5"
     },
     "system-shutdown-symbolic": {
       "source": "aosp",
       "upstream": "ic_settings_power.xml"
     },
     "network-wireless-signal-excellent-symbolic": {
-      "source": "ms",
-      "upstream": "wifi"
+      "source": "custom-pixel-m3",
+      "upstream": "pixel-wifi-4"
     },
     "network-wireless-signal-good-symbolic": {
-      "source": "ms",
-      "upstream": "wifi_2_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "pixel-wifi-3"
     },
     "network-wireless-signal-ok-symbolic": {
-      "source": "ms",
-      "upstream": "wifi_2_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "pixel-wifi-2"
     },
     "network-wireless-signal-weak-symbolic": {
-      "source": "ms",
-      "upstream": "wifi_1_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "pixel-wifi-1"
     },
     "network-wireless-signal-none-symbolic": {
-      "source": "ms",
-      "upstream": "signal_wifi_0_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "pixel-wifi-0"
     },
     "audio-volume-medium-symbolic": {
       "source": "ms",
-      "upstream": "volume_down"
+      "upstream": "volume_down",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "150 -800 640 640"
     },
     "audio-volume-overamplified-symbolic": {
       "source": "ms",
-      "upstream": "volume_up"
+      "upstream": "volume_up",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "90 -870 780 780"
     },
     "bluetooth-symbolic": {
       "source": "ms",
-      "upstream": "bluetooth"
+      "upstream": "bluetooth",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "43 -886 836 836"
     },
     "bluetooth-disabled-symbolic": {
       "source": "ms",
-      "upstream": "bluetooth_disabled"
+      "upstream": "bluetooth_disabled",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "43 -886 836 836"
     },
     "battery-level-100-symbolic": {
-      "source": "ms",
-      "upstream": "battery_full"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-100",
+      "orientation": "horizontal"
     },
     "battery-level-80-symbolic": {
-      "source": "ms",
-      "upstream": "battery_6_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-80",
+      "orientation": "horizontal"
     },
     "battery-level-60-symbolic": {
-      "source": "ms",
-      "upstream": "battery_4_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-60",
+      "orientation": "horizontal"
     },
     "battery-level-40-symbolic": {
-      "source": "ms",
-      "upstream": "battery_3_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-40",
+      "orientation": "horizontal"
     },
     "battery-level-20-symbolic": {
-      "source": "ms",
-      "upstream": "battery_1_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-20",
+      "orientation": "horizontal"
     },
     "battery-level-10-symbolic": {
-      "source": "ms",
-      "upstream": "battery_alert"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-10",
+      "orientation": "horizontal"
     },
     "battery-level-0-symbolic": {
-      "source": "ms",
-      "upstream": "battery_0_bar"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-0",
+      "orientation": "horizontal"
     },
     "battery-level-100-charged-symbolic": {
-      "source": "ms",
-      "upstream": "battery_charging_full"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-chgd-100",
+      "orientation": "horizontal"
     },
     "battery-level-80-charging-symbolic": {
-      "source": "ms",
-      "upstream": "battery_charging_80"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-chg-80",
+      "orientation": "horizontal"
     },
     "battery-level-50-charging-symbolic": {
-      "source": "ms",
-      "upstream": "battery_charging_50"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-chg-50",
+      "orientation": "horizontal"
     },
     "battery-level-20-charging-symbolic": {
-      "source": "ms",
-      "upstream": "battery_charging_20"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-chg-20",
+      "orientation": "horizontal"
     },
     "battery-caution-symbolic": {
-      "source": "ms",
-      "upstream": "battery_alert"
+      "source": "custom-pixel-m3",
+      "upstream": "horizontal-m3-caution",
+      "orientation": "horizontal"
     },
     "bluetooth-active-symbolic": {
       "source": "ms",
-      "upstream": "bluetooth_connected"
+      "upstream": "bluetooth_connected",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "43 -886 836 836"
     },
     "airplane-mode-symbolic": {
       "source": "ms",
-      "upstream": "airplanemode_active"
+      "upstream": "airplanemode_active",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "58 -902 844 844"
     },
     "audio-volume-low-symbolic": {
       "source": "ms",
-      "upstream": "volume_mute"
+      "upstream": "volume_mute",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "150 -800 640 640"
     },
     "notifications-disabled-symbolic": {
       "source": "ms",
-      "upstream": "do_not_disturb_on"
+      "upstream": "do_not_disturb_on",
+      "original_viewbox": "0 -960 960 960",
+      "optical_viewbox": "58 -902 844 844"
     }
   }
 }

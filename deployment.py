@@ -231,14 +231,25 @@ def plan(target, files, root):
         return
     if target in SHELL_TARGETS:
         data_home = xdg('DATA', '.local/share')
+        config_home = xdg('CONFIG', '.config')
+        m3e_ext_map = {
+            'm3e-status-bar': 'status-bar@maximeallanic.github.io',
+            'm3e-motion': 'm3e-motion@maximeallanic.github.io',
+            'm3e-extensions': 'm3e-extensions@maximeallanic.github.io',
+        }
         if target == 'gnome-shell':
             base = data_home / 'themes' / 'Ventura-Tokyo-Night' / 'gnome-shell'
         elif target == 'gnome-shell-icons':
             base = data_home / 'ventura-tokyo-night' / 'shell-icons'
+        elif target in m3e_ext_map:
+            base = data_home / 'gnome-shell' / 'extensions' / m3e_ext_map[target]
         else:
             base = data_home / 'gnome-shell' / 'extensions' / 'ventura-tokyo-night-shell@krithikmohan.github.io'
         for rel, after in sorted(files.items()):
-            path = base / rel
+            if target == 'm3e-extensions' and rel == 'm3e-extensions.css':
+                path = config_home / 'm3e-gnome' / 'm3e-extensions.css'
+            else:
+                path = base / rel
             before = read(path)
             if before == after:
                 continue
@@ -385,6 +396,12 @@ def _group_label(kind, key):
         return 'qt6-wayland env'
     if 'shell-icons' in parts and 'ventura-tokyo-night' in parts:
         return 'gnome-shell-icons'
+    if 'status-bar@maximeallanic.github.io' in parts:
+        return 'm3e-status-bar'
+    if 'm3e-motion@maximeallanic.github.io' in parts:
+        return 'm3e-motion'
+    if 'm3e-extensions@maximeallanic.github.io' in parts or ('m3e-gnome' in parts and p.name == 'm3e-extensions.css'):
+        return 'm3e-extensions'
     if 'ventura-tokyo-night-shell@krithikmohan.github.io' in parts:
         return 'gnome-shell-ext'
     if 'Ventura-Tokyo-Night' in parts and 'gnome-shell' in parts:
@@ -444,14 +461,14 @@ def summarize_changes(changes, dry=False, verbose=False):
         print('Re-run with --verbose to list every individual file path.')
 
 
-def commit(changes, dry=False, backup=None, verbose=False):
+def commit(changes, dry=False, backup=None, verbose=False, *, record_backup=True):
     for kind, key, old, new, mode in changes:
         if current(kind, key) != old:
             raise ValueError(f'Changed since backup or preview: {key}')
     summarize_changes(changes, dry=dry, verbose=verbose)
     if dry or not changes:
         return
-    if backup is None:
+    if backup is None and record_backup:
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
         path = xdg('STATE', '.local/state') / 'ventura-tokyo-night' / (stamp + '.pending')
         rows = [[k, p, encode(a), encode(b), m] for k, p, a, b, m in changes]
@@ -471,14 +488,33 @@ def commit(changes, dry=False, backup=None, verbose=False):
         backup.rename(backup.with_suffix('.restored'))
 
 
-def restore(dry=False, verbose=False):
+def restore(dry=False, verbose=False, target=None):
     history = journals()
-    if not history:
-        print('No pending backup')
-        return
-    path = history[-1]
+    if target:
+        matched = [
+            p for p in history
+            if any(_group_label(kind, key) == target for kind, key, *_ in json.loads(read(p)))
+        ]
+        if not matched:
+            print(f'No pending backup for target {target}')
+            return
+        path = matched[-1]
+    else:
+        if not history:
+            print('No pending backup')
+            return
+        path = history[-1]
+    rows = json.loads(read(path))
+    selected_rows = (
+        [row for row in rows if _group_label(row[0], row[1]) == target]
+        if target else rows
+    )
+    remaining_rows = (
+        [row for row in rows if _group_label(row[0], row[1]) != target]
+        if target else []
+    )
     changes = []
-    for kind, key, old, new, mode in reversed(json.loads(read(path))):
+    for kind, key, old, new, mode in reversed(selected_rows):
         expected_new = decode(new)
         actual = current(kind, key)
         if actual != decode(old):
@@ -488,6 +524,11 @@ def restore(dry=False, verbose=False):
                 expected_new = actual
             changes.append((kind, key, expected_new, decode(old), mode))
     if changes:
-        commit(changes, dry, path, verbose=verbose)
+        commit(changes, dry, None if remaining_rows else path, verbose=verbose, record_backup=False)
+        if remaining_rows and not dry:
+            atomic(path, json.dumps(remaining_rows).encode())
     elif not dry:
-        path.rename(path.with_suffix('.restored'))
+        if remaining_rows:
+            atomic(path, json.dumps(remaining_rows).encode())
+        else:
+            path.rename(path.with_suffix('.restored'))

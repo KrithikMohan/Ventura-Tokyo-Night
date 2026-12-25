@@ -7,6 +7,7 @@ from pathlib import Path
 
 from design import assets, ROOT
 from theme import compile_gnome_shell_css, load_tokens, render_symbolic_icon_theme
+from theme.m3e_compiler import M3E_EXT_UUIDS, compile_m3e_shell_css, render_m3e_extension
 from .apps import obsidian
 from .config_files import (
     CHROMIUM_FLAGS_FILES,
@@ -38,8 +39,11 @@ TARGET_TIERS = {
     'rounding': 'adapter',
     'qt6-wayland': 'optional',
     'gnome-shell': 'adapter',
+    'm3e-status-bar': 'optional',
+    'm3e-motion': 'optional',
+    'm3e-extensions': 'optional',
     'gnome-shell-icons': 'adapter',
-    'gnome-shell-ext': 'optional',
+    'gnome-shell-ext': 'experimental',
     'jetbrains-vmoptions': 'experimental',
     'jetbrains-plugin': 'experimental',
     'qt': 'developer',
@@ -69,9 +73,12 @@ TARGETS = {
     'chromium-prefs': 'Chromium/Brave/Chrome Preferences JSON (GTK system theme)',
     'rounding': 'Rounded Window Corners Native (opt-in)',
     'qt6-wayland': 'Compiled Qt6 Wayland decoration plugin (opt-in build)',
-    'gnome-shell': 'GNOME Shell stylesheet from semantic tokens (Phase 2: top bar)',
-    'gnome-shell-icons': 'Android 16 Pixel / Material Symbols Rounded symbolic status icon overlay',
-    'gnome-shell-ext': 'Minimal GNOME Shell companion loader extension (zero runtime translation)',
+    'gnome-shell': 'GNOME Shell 51.2 stylesheet (adapted MIT m3e-gnome + Tokyo Night tokens)',
+    'm3e-status-bar': 'Upstream M3E status-bar extension (InkWidth + horizontal Battery pill, no Volume override)',
+    'm3e-motion': 'Upstream M3E motion extension (UI components only, HANDLE_HEIGHT=26, Shell 51.2 patch)',
+    'm3e-extensions': 'Upstream M3E extensions loader + Dash to Dock springs + m3e-extensions.css',
+    'gnome-shell-icons': 'Legacy Phase 2 symbolic status icon overlay (superseded by m3e-status-bar)',
+    'gnome-shell-ext': 'SUSPENDED custom Shell loader extension (do not deploy or re-enable)',
     'jetbrains-vmoptions': 'JetBrains *.vmoptions optional XToolkit fallback (opt-in)',
     'jetbrains-plugin': 'IntelliJ Platform JBR 25 plugin source (experimental)',
     'qt': 'Qt Quick and Qt Widgets developer source',
@@ -88,7 +95,14 @@ FLAGS = tuple(CHROMIUM_FLAGS_FILES.keys())
 APPS = ('obsidian', 'vscode', 'chromium-prefs', 'jetbrains-vmoptions')
 SETTINGS = ('layout', 'rounding')
 QT_PLUGIN = ('qt6-wayland',)
-SHELL_TARGETS = ('gnome-shell', 'gnome-shell-icons', 'gnome-shell-ext')
+SHELL_TARGETS = (
+    'gnome-shell',
+    'm3e-status-bar',
+    'm3e-motion',
+    'm3e-extensions',
+    'gnome-shell-icons',
+    'gnome-shell-ext',
+)
 COMPONENTS = ('qt', 'java', 'electron', 'graphics', 'assets', 'jetbrains-plugin')
 
 
@@ -217,7 +231,10 @@ def render(c, target):
         yield 'jetbrains.vmoptions', render_vmoptions_fragment('XToolkit')
         return
     if target == 'gnome-shell':
-        yield 'gnome-shell.css', compile_gnome_shell_css(load_tokens()).encode('utf-8')
+        yield 'gnome-shell.css', compile_m3e_shell_css(load_tokens()).encode('utf-8')
+        return
+    if target in M3E_EXT_UUIDS:
+        yield from render_m3e_extension(target, load_tokens())
         return
     if target == 'gnome-shell-icons':
         yield from render_symbolic_icon_theme()

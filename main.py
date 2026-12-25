@@ -105,7 +105,9 @@ def run():
     paths.add_argument('--component-dir', type=Path, help='Copy developer components into a chosen source tree')
     paths.add_argument('--profile', type=Path)
     paths.add_argument('--config-root', type=Path)
-    for p in (apply, sub.add_parser('restore')):
+    rest = sub.add_parser('restore')
+    rest.add_argument('--target', choices=TARGETS, help='Restore only the latest pending backup for a specific target')
+    for p in (apply, rest):
         p.add_argument('--dry-run', action='store_true')
         p.add_argument('-v', '--verbose', action='store_true', help='List every individual file path')
     jb = sub.add_parser('jetbrains', help='Detect, build, install, update, or report status of the JetBrains plugin')
@@ -169,12 +171,16 @@ def run():
         qt_so = Path.home() / '.local/lib/qt6/plugins/wayland-decoration-client/libventura-tokyo-night.so'
         print(qt_so, 'present' if qt_so.is_file() else 'absent')
         data_home = xdg('DATA', '.local/share')
-        for label, p in (
-            ('gnome-shell', data_home / 'themes/Ventura-Tokyo-Night/gnome-shell/gnome-shell.css'),
-            ('gnome-shell-icons', data_home / 'ventura-tokyo-night/shell-icons/manifest.json'),
-            ('gnome-shell-ext', data_home / 'gnome-shell/extensions/ventura-tokyo-night-shell@krithikmohan.github.io/extension.js'),
+        config_home = xdg('CONFIG', '.config')
+        for label, p, extra in (
+            ('gnome-shell', data_home / 'themes/Ventura-Tokyo-Night/gnome-shell/gnome-shell.css', ' (M3E adapted; requires user-theme)'),
+            ('m3e-status-bar', data_home / 'gnome-shell/extensions/status-bar@maximeallanic.github.io/extension.js', ' (InkWidth + Battery pill)'),
+            ('m3e-motion', data_home / 'gnome-shell/extensions/m3e-motion@maximeallanic.github.io/extension.js', ' (UI-only; Shell 51.2 patched)'),
+            ('m3e-extensions', data_home / 'gnome-shell/extensions/m3e-extensions@maximeallanic.github.io/extension.js', ' (Dash to Dock springs + CSS)'),
+            ('m3e-extensions-css', config_home / 'm3e-gnome/m3e-extensions.css', ''),
+            ('gnome-shell-icons', data_home / 'ventura-tokyo-night/shell-icons/manifest.json', ' (legacy Phase 2)'),
+            ('gnome-shell-ext', data_home / 'gnome-shell/extensions/ventura-tokyo-night-shell@krithikmohan.github.io/extension.js', ' (SUSPENDED — do not enable)'),
         ):
-            extra = ' (declared=48-51, tested=51.2)' if label == 'gnome-shell-ext' else ''
             print(f'{label}: {p}', 'present' if p.is_file() else 'absent', extra)
         jb_rep = jetbrains_status(OUTPUT / 'jetbrains-plugin')
         for ide in jb_rep['ides']:
@@ -189,7 +195,7 @@ def run():
         print(json.dumps(discover(), indent=2))
         return
     if a.cmd == 'restore':
-        restore(a.dry_run, verbose=a.verbose)
+        restore(a.dry_run, verbose=a.verbose, target=a.target)
         return
 
     c = config()

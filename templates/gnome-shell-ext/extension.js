@@ -60,24 +60,61 @@ export default class VenturaTokyoNightShellExtension extends Extension {
         }
     }
 
+    _getEffectiveIconName(icon) {
+        if (icon.icon_name)
+            return icon.icon_name;
+        const gicon = icon.gicon;
+        if (gicon instanceof Gio.ThemedIcon) {
+            const names = gicon.get_names?.() ?? [];
+            return names.find(n => this._iconFiles.has(n)) ?? names[0] ?? null;
+        }
+        return null;
+    }
+
+    _isOurFileIcon(gicon) {
+        if (!(gicon instanceof Gio.FileIcon))
+            return false;
+        const path = gicon.get_file?.()?.get_path?.();
+        if (!path)
+            return false;
+        for (const f of this._iconFiles.values()) {
+            if (f.get_path?.() === path)
+                return true;
+        }
+        return false;
+    }
+
     _applyIcon(icon) {
         if (!this._enabled || this._applying.has(icon))
             return;
         const entry = this._trackedIcons.get(icon);
         if (!entry)
             return;
-        const iconName = icon.icon_name;
+        // Record native state updates (e.g. battery switching Gio.ThemedIcon levels)
+        // before applying our Shell-scoped replacement so disable() restores current state.
+        if (!this._isOurFileIcon(icon.gicon)) {
+            entry.origGicon = icon.gicon;
+            entry.origIconName = icon.icon_name;
+        }
+        const iconName = this._getEffectiveIconName(icon);
         const replacement = iconName ? this._iconFiles.get(iconName) : null;
 
         this._applying.add(icon);
         try {
             if (replacement) {
-                icon.gicon = Gio.FileIcon.new(replacement);
-            } else {
-                // Restore original state for any non-bundled icon name.
-                icon.gicon = entry.origGicon;
-                if (entry.origGicon === null && iconName)
-                    icon.icon_name = iconName;
+                if (!this._isOurFileIcon(icon.gicon) || entry.lastAppliedName !== iconName) {
+                    icon.gicon = Gio.FileIcon.new(replacement);
+                    entry.lastAppliedName = iconName;
+                }
+            } else if (this._isOurFileIcon(icon.gicon)) {
+                // Restore native state when an indicator transitions to an unbundled icon.
+                if (entry.origGicon !== null) {
+                    icon.gicon = entry.origGicon;
+                } else {
+                    icon.gicon = null;
+                    icon.icon_name = entry.origIconName;
+                }
+                entry.lastAppliedName = null;
             }
         } finally {
             this._applying.delete(icon);
@@ -90,10 +127,17 @@ export default class VenturaTokyoNightShellExtension extends Extension {
         const entry = {
             origIconName: icon.icon_name,
             origGicon: icon.gicon,
-            notifyId: 0,
+            lastAppliedName: null,
+            notifyNameId: 0,
+            notifyGiconId: 0,
             destroyId: 0,
         };
-        entry.notifyId = icon.connect('notify::icon-name', () => {
+        entry.notifyNameId = icon.connect('notify::icon-name', () => {
+            if (!this._enabled || this._applying.has(icon))
+                return;
+            this._applyIcon(icon);
+        });
+        entry.notifyGiconId = icon.connect('notify::gicon', () => {
             if (!this._enabled || this._applying.has(icon))
                 return;
             this._applyIcon(icon);
@@ -129,8 +173,17 @@ export default class VenturaTokyoNightShellExtension extends Extension {
             return;
         const qs = Main.panel?.statusArea?.quickSettings;
         const root = qs?._indicators ?? qs?.container ?? null;
-        if (root)
-            this._walkActor(root);
+        if (!root)
+            return;
+        this._walkActor(root);
+        // Single one-shot diagnostic line (zero polling) to inspect real Shell actors.
+        const summary = [];
+        for (const [icon, entry] of this._trackedIcons.entries()) {
+            const name = this._getEffectiveIconName(icon) ?? 'none';
+            const [w, h] = icon.get_size?.() ?? [0, 0];
+            summary.push(`${name}(vis=${icon.visible},sz=${Math.round(w)}x${Math.round(h)},rep=${Boolean(entry.lastAppliedName)})`);
+        }
+        console.log(`[Ventura-Tokyo-Night] icons=${summary.join(', ')}`);
     }
 
     enable() {
@@ -169,8 +222,10 @@ export default class VenturaTokyoNightShellExtension extends Extension {
 
         for (const [icon, entry] of this._trackedIcons.entries()) {
             try {
-                if (entry.notifyId)
-                    icon.disconnect(entry.notifyId);
+                if (entry.notifyNameId)
+                    icon.disconnect(entry.notifyNameId);
+                if (entry.notifyGiconId)
+                    icon.disconnect(entry.notifyGiconId);
                 if (entry.destroyId)
                     icon.disconnect(entry.destroyId);
                 if (entry.origGicon !== null) {

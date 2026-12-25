@@ -399,13 +399,13 @@ int main(int argc, char** argv) {
             key = (toks[1], toks[2])
             parts = dict(tok.split('=') for tok in toks[4:])
             g4_groups.setdefault(key, []).append(float(parts['cx']))
-            assert parts['bbox'] == '13x13', f'Circle not 13x13 square (elongated!): {ln}'
+            assert parts['bbox'] == '14x14', f'Circle not 14x14 grid-symmetric square (matching SVG cx=10 cy=10 r=6.5): {ln}'
             assert int(parts['asym']) == 0, f'Circle not symmetric: {ln}'
             assert int(parts['fills']) == 0, f'Unexpected fills=1: {ln}'
             if toks[3] == 'close':
                 assert int(parts['min_edge_r']) >= 240, f'Dark halo detected on GTK4 close circle: {ln}'
         for key, cxs in g4_groups.items():
-            assert [round(v, 1) for v in cxs] == [20.5, 45.5, 70.5], (key, cxs)
+            assert [round(v, 1) for v in cxs] == [20.0, 45.0, 70.0], (key, cxs)
         g3_groups = {}
         for ln in out3.strip().splitlines():
             toks = ln.split()
