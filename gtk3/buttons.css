@@ -1,0 +1,58 @@
+/* Ventura Tokyo Night — GTK3 window controls */
+
+button.titlebutton.close,
+button.titlebutton.minimize,
+button.titlebutton.maximize,
+button.titlebutton.restore {
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 20px 20px;
+    color: transparent;
+    -gtk-icon-shadow: none;
+}
+
+
+/* Button spacing */
+button.titlebutton + button.titlebutton {
+    margin-left: -1px;
+}
+
+/* Custom button assets */
+
+button.titlebutton.close {
+    background-image: url("assets/close.svg");
+}
+
+button.titlebutton.minimize {
+    background-image: url("assets/minimize.svg");
+}
+
+button.titlebutton.maximize,
+button.titlebutton.restore {
+    background-image: url("assets/maximize.svg");
+}
+
+/* Hover behavior */
+
+button.titlebutton:hover {
+    background-color: transparent;
+    color: #24283B;
+    -gtk-icon-shadow: none;
+}
+
+button.titlebutton > image {
+    -gtk-icon-transform: scale(0.5);
+}
+
+/* Inactive windows */
+
+button.titlebutton:backdrop {
+    opacity: 0.5;
+}

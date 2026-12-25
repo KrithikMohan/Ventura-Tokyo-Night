@@ -1,0 +1,50 @@
+"""Pass the matching QtCore, QtGui and QtWidgets modules of the host binding."""
+from pathlib import Path
+
+
+def controls(window, core, gui, widgets):
+    class Group(widgets.QWidget):
+        def refresh(self):
+            for i,button in enumerate(self.buttons):
+                action=['close','minimize','restore' if window.isMaximized() else 'maximize'][i]
+                button.setToolTip(action)
+                button.setAccessibleName(action)
+                suffix='' if window.isActiveWindow() else '-inactive'
+                suffix+='-pressed' if button.isDown() else '-hover' if self.underMouse() else ''
+                file=Path(__file__).parent/'assets'/(action+suffix+'.png')
+                button.setIcon(gui.QIcon(str(file)))
+
+        def eventFilter(self, watched, event):
+            if event.type() in (core.QEvent.Type.WindowStateChange,core.QEvent.Type.ActivationChange):
+                self.refresh()
+            return False
+
+        def enterEvent(self,event):
+            self.refresh()
+            super().enterEvent(event)
+
+        def leaveEvent(self,event):
+            self.refresh()
+            super().leaveEvent(event)
+
+    group=Group(window)
+    layout=widgets.QHBoxLayout(group)
+    layout.setContentsMargins(@group_offset@,0,0,0)
+    layout.setSpacing(@gap@)
+    group.buttons=[]
+    def zoom():
+        window.showNormal() if window.isMaximized() else window.showMaximized()
+    for callback in (window.close,window.showMinimized,zoom):
+        button=widgets.QToolButton(group)
+        button.setFixedSize(@hitbox_width@,@hitbox_height@)
+        button.setIconSize(core.QSize(@hitbox_width@,@hitbox_height@))
+        button.setStyleSheet("QToolButton {background:transparent;border:0;padding:0;} QToolButton:focus {border:1px solid palette(highlight);}")
+        button.setFocusPolicy(core.Qt.FocusPolicy.StrongFocus)
+        button.clicked.connect(callback)
+        button.pressed.connect(group.refresh)
+        button.released.connect(group.refresh)
+        layout.addWidget(button)
+        group.buttons.append(button)
+    window.installEventFilter(group)
+    group.refresh()
+    return group

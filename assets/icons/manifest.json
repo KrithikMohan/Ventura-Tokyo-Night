@@ -1,0 +1,159 @@
+{
+  "aosp_ref": "45034f0663f960d9ee5fb0a101a4732b71f6e2f4",
+  "aosp_tag": "android-16.0.0_r4",
+  "material_symbols_ref": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+  "icons": {
+    "network-wired-symbolic": {
+      "source": "aosp",
+      "upstream": "stat_sys_ethernet_fully.xml"
+    },
+    "network-wired-acquiring-symbolic": {
+      "source": "aosp",
+      "upstream": "stat_sys_ethernet.xml"
+    },
+    "network-wireless-offline-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_signal_wifi_off.xml"
+    },
+    "network-wireless-no-route-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_qs_wifi_disconnected.xml"
+    },
+    "audio-volume-high-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_volume_media.xml"
+    },
+    "audio-volume-muted-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_volume_media_mute.xml"
+    },
+    "microphone-sensitivity-high-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_mic_expressive.xml"
+    },
+    "microphone-sensitivity-muted-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_mic_off.xml"
+    },
+    "camera-video-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_videocam.xml"
+    },
+    "camera-disabled-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_videocam_off.xml"
+    },
+    "display-brightness-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_brightness_full.xml"
+    },
+    "preferences-system-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_settings_24dp.xml"
+    },
+    "system-shutdown-symbolic": {
+      "source": "aosp",
+      "upstream": "ic_settings_power.xml"
+    },
+    "network-wireless-signal-excellent-symbolic": {
+      "source": "ms",
+      "upstream": "wifi"
+    },
+    "network-wireless-signal-good-symbolic": {
+      "source": "ms",
+      "upstream": "wifi_2_bar"
+    },
+    "network-wireless-signal-ok-symbolic": {
+      "source": "ms",
+      "upstream": "wifi_2_bar"
+    },
+    "network-wireless-signal-weak-symbolic": {
+      "source": "ms",
+      "upstream": "wifi_1_bar"
+    },
+    "network-wireless-signal-none-symbolic": {
+      "source": "ms",
+      "upstream": "signal_wifi_0_bar"
+    },
+    "audio-volume-medium-symbolic": {
+      "source": "ms",
+      "upstream": "volume_down"
+    },
+    "audio-volume-overamplified-symbolic": {
+      "source": "ms",
+      "upstream": "volume_up"
+    },
+    "bluetooth-symbolic": {
+      "source": "ms",
+      "upstream": "bluetooth"
+    },
+    "bluetooth-disabled-symbolic": {
+      "source": "ms",
+      "upstream": "bluetooth_disabled"
+    },
+    "battery-level-100-symbolic": {
+      "source": "ms",
+      "upstream": "battery_full"
+    },
+    "battery-level-80-symbolic": {
+      "source": "ms",
+      "upstream": "battery_6_bar"
+    },
+    "battery-level-60-symbolic": {
+      "source": "ms",
+      "upstream": "battery_4_bar"
+    },
+    "battery-level-40-symbolic": {
+      "source": "ms",
+      "upstream": "battery_3_bar"
+    },
+    "battery-level-20-symbolic": {
+      "source": "ms",
+      "upstream": "battery_1_bar"
+    },
+    "battery-level-10-symbolic": {
+      "source": "ms",
+      "upstream": "battery_alert"
+    },
+    "battery-level-0-symbolic": {
+      "source": "ms",
+      "upstream": "battery_0_bar"
+    },
+    "battery-level-100-charged-symbolic": {
+      "source": "ms",
+      "upstream": "battery_charging_full"
+    },
+    "battery-level-80-charging-symbolic": {
+      "source": "ms",
+      "upstream": "battery_charging_80"
+    },
+    "battery-level-50-charging-symbolic": {
+      "source": "ms",
+      "upstream": "battery_charging_50"
+    },
+    "battery-level-20-charging-symbolic": {
+      "source": "ms",
+      "upstream": "battery_charging_20"
+    },
+    "battery-caution-symbolic": {
+      "source": "ms",
+      "upstream": "battery_alert"
+    },
+    "bluetooth-active-symbolic": {
+      "source": "ms",
+      "upstream": "bluetooth_connected"
+    },
+    "airplane-mode-symbolic": {
+      "source": "ms",
+      "upstream": "airplanemode_active"
+    },
+    "audio-volume-low-symbolic": {
+      "source": "ms",
+      "upstream": "volume_mute"
+    },
+    "notifications-disabled-symbolic": {
+      "source": "ms",
+      "upstream": "do_not_disturb_on"
+    }
+  }
+}

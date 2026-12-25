@@ -1,0 +1,55 @@
+windowcontrols {
+    border-spacing: 5px;
+}
+
+windowcontrols > button:not(.raised) {
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+windowcontrols > button:not(.raised) > image {
+    min-width: 13px;
+    min-height: 13px;
+    padding: 0;
+    border-radius: 999px;
+    background-image: none;
+    color: transparent;
+    -gtk-icon-size: 8px;
+    -gtk-icon-shadow: none;
+    transition: background-color 120ms ease-out,
+                color 120ms ease-out;
+}
+
+windowcontrols.start {
+    margin-left: 5px;
+}
+/* Tokyo Night colors */
+
+windowcontrols > button.close > image {
+    background-color: #F7768E;
+}
+
+windowcontrols > button.minimize > image {
+    background-color: #BB9AF7;
+}
+
+windowcontrols > button.maximize > image,
+windowcontrols > button.restore > image {
+    background-color: #7DCFFF;
+}
+
+/* Reveal symbols when hovering over the controls */
+
+windowcontrols:hover > button:not(.raised) > image {
+    color: #24283B;
+}
+
+/* Inactive windows */
+
+windowcontrols > button:backdrop:not(.raised) > image {
+    background-color: #656575;
+}

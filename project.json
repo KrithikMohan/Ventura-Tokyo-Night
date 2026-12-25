@@ -1,0 +1,8 @@
+{
+  "name": "ventura-tokyo-night",
+  "title": "Ventura Tokyo Night",
+  "repository": "https://github.com/KrithikMohan/Ventura-Tokyo-Night",
+  "license": "MIT",
+  "requires-python": ">=3.10",
+  "entrypoint": "main.py"
+}

@@ -1,0 +1,33 @@
+#pragma once
+// Generated from Ventura Tokyo Night config.json — do not edit by hand.
+
+namespace VenturaConfig {
+
+constexpr const char *kBuiltQtVersion = "@qt_version@";
+
+constexpr const char *kColorClose = "@color_close@";
+constexpr const char *kColorMinimize = "@color_minimize@";
+constexpr const char *kColorMaximize = "@color_maximize@";
+constexpr const char *kColorInactive = "@color_inactive@";
+constexpr const char *kColorSymbol = "@color_symbol@";
+
+constexpr const char *kTitlebarActiveBg = "#1F2335";
+constexpr const char *kTitlebarInactiveBg = "#1A1B26";
+constexpr const char *kTitlebarActiveFg = "#C0CAF5";
+constexpr const char *kTitlebarInactiveFg = "#656575";
+constexpr const char *kTitlebarBorder = "#292E42";
+
+constexpr int kDiameter = @diameter@;
+constexpr int kHitboxWidth = @hitbox_width@;
+constexpr int kHitboxHeight = @hitbox_height@;
+constexpr int kCenterSpacing = @center_spacing@;
+constexpr int kGroupOffset = @group_offset@;
+constexpr int kSymbolSize = @symbol_size@;
+constexpr int kTitlebarHeight = 36;
+constexpr int kBorderWidth = 1;
+constexpr int kCornerRadius = @corner_radius@;
+constexpr bool kSymbolsOnHover = @symbols_on_hover_cpp@;
+constexpr bool kInactiveMuted = @inactive_muted_cpp@;
+constexpr double kPressedOpacity = @pressed_opacity@;
+
+} // namespace VenturaConfig

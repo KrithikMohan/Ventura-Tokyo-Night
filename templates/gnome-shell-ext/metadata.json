@@ -1,0 +1,14 @@
+{
+  "uuid": "ventura-tokyo-night-shell@krithikmohan.github.io",
+  "name": "Ventura Tokyo Night Shell",
+  "description": "Minimal loader for build-time-generated Ventura Tokyo Night GNOME Shell styling and Shell-scoped symbolic status icons (no global icon-theme changes). Declared API: GNOME 48-51; tested: GNOME 51.2 (CachyOS Wayland).",
+  "url": "https://github.com/KrithikMohan/Ventura-Tokyo-Night",
+  "shell-version": [
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "version-name": "0.2.1"
+}

@@ -1,0 +1,4 @@
+.ventura-tokyo-night { display:inline-flex; gap:@gap@px; margin-left:@group_offset@px; -webkit-app-region:no-drag; }
+.ventura-tokyo-night > button { box-sizing:border-box; width:@hitbox_width@px; height:@hitbox_height@px; border:none; padding:0; background:transparent var(--normal) center no-repeat; }
+.ventura-tokyo-night:hover > button { background-image:var(--hover); }
+.ventura-tokyo-night > button:active { background-image:var(--pressed); }

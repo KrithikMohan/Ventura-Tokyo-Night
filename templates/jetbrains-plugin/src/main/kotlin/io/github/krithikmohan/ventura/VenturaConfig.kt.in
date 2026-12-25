@@ -1,0 +1,25 @@
+package io.github.krithikmohan.ventura
+
+import java.awt.Color
+
+/**
+ * Generated directly from Ventura Tokyo Night config.json — do not edit by hand.
+ */
+object VenturaConfig {
+    val COLOR_CLOSE: Color = Color.decode("@color_close@")
+    val COLOR_MINIMIZE: Color = Color.decode("@color_minimize@")
+    val COLOR_MAXIMIZE: Color = Color.decode("@color_maximize@")
+    val COLOR_INACTIVE: Color = Color.decode("@color_inactive@")
+    val COLOR_SYMBOL: Color = Color.decode("@color_symbol@")
+
+    const val DIAMETER: Int = @diameter@
+    const val HITBOX_WIDTH: Int = @hitbox_width@
+    const val HITBOX_HEIGHT: Int = @hitbox_height@
+    const val CENTER_SPACING: Int = @center_spacing@
+    const val GROUP_OFFSET: Int = @group_offset@
+    const val FIRST_BUTTON_CENTER: Double = @first_button_center@
+    const val SYMBOL_SIZE: Int = @symbol_size@
+    const val SYMBOLS_ON_HOVER: Boolean = @symbols_on_hover_cpp@
+    const val INACTIVE_MUTED: Boolean = @inactive_muted_cpp@
+    const val PRESSED_OPACITY: Float = @pressed_opacity@f
+}

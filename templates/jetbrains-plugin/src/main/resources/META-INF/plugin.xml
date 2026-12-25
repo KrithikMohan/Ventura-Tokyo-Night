@@ -1,0 +1,20 @@
+<idea-plugin>
+    <id>io.github.krithikmohan.ventura-tokyo-night</id>
+    <name>Ventura Tokyo Night Window Controls</name>
+    <vendor url="https://github.com/KrithikMohan/Ventura-Tokyo-Night">KrithikMohan</vendor>
+    <description><![CDATA[
+        Experimental macOS Ventura-inspired Tokyo Night window control buttons
+        for IntelliJ Platform IDEs (PyCharm, IntelliJ IDEA, Android Studio,
+        CLion, WebStorm) by customizing existing window-control buttons in-place.
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <applicationListeners>
+        <listener class="io.github.krithikmohan.ventura.VenturaAppLifecycleListener"
+                  topic="com.intellij.ide.AppLifecycleListener"/>
+        <listener class="io.github.krithikmohan.ventura.VenturaWindowManagerListener"
+                  topic="com.intellij.openapi.wm.ex.WindowManagerListener"/>
+    </applicationListeners>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="io.github.krithikmohan.ventura.VenturaTitleBarActivity"/>
+    </extensions>
+</idea-plugin>

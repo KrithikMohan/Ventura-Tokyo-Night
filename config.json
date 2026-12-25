@@ -1,0 +1,38 @@
+{
+    "colors": {
+        "close": "$palette.error",
+        "minimize": "$palette.accent",
+        "maximize": "$palette.accent_secondary",
+        "inactive": "$palette.inactive_control",
+        "symbol": "$palette.surface"
+    },
+    "geometry": {
+        "diameter": 13,
+        "hitbox_width": 20,
+        "hitbox_height": 20,
+        "center_spacing": 25,
+        "visible_gap": 12,
+        "group_offset": 5,
+        "symbol_size": 8,
+        "gtk3_adjacent": -1,
+        "gtk4_border_spacing": 5
+    },
+    "behavior": {
+        "symbols_on_hover": true,
+        "inactive_muted": true,
+        "duration_ms": 120,
+        "pressed_opacity": 0.78
+    },
+    "rounding": {
+        "custom-style": false,
+        "corner-radius": 15,
+        "round-maximized": true,
+        "round-libadwaita-apps": true,
+        "round-libhandy-apps": true
+    },
+    "alignment": {
+        "first_button_center": 20.5,
+        "firefox_offset_x": 7.5,
+        "chromium_margin_left_adjust": 5
+    }
+}
