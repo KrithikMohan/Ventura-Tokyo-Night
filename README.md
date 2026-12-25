@@ -2,7 +2,37 @@
 
 An independent [KrithikMohan project](https://github.com/KrithikMohan/Ventura-Tokyo-Night) that reproduces macOS Ventura-inspired window controls and rounded corners using a custom Tokyo Night palette across Linux applications on CachyOS GNOME Wayland.
 
-See [STATUS.md](STATUS.md), [COMPATIBILITY.md](COMPATIBILITY.md), [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [docs/TESTING.md](docs/TESTING.md).
+See [STATUS.md](STATUS.md), [COMPATIBILITY.md](COMPATIBILITY.md), [docs/M3E_SHELL.md](docs/M3E_SHELL.md), [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [docs/TESTING.md](docs/TESTING.md).
+
+## Screenshots
+
+All captures below are rendered directly from this repository in isolated GNOME Shell 51.2 (`nested.sh`) and from the generated SVG assets.
+
+### Window controls (all interaction states)
+![Window controls states](docs/screenshots/window-controls.png)
+
+### Top bar — Ice Cyan `#A5E5FF` floating charcoal pills
+![Top bar states](docs/screenshots/top-bar.png)
+
+### Battery pill — Top bar (`36×15 px`) & Quick Settings (`50×21 px`)
+![Battery states](docs/screenshots/battery-states.png)
+
+### Quick Settings & Desktop
+![Quick Settings](docs/screenshots/quick-settings.png)
+
+### Quick Settings submenus
+| Power Off | Wi-Fi | Bluetooth |
+| --- | --- | --- |
+| ![Power Off submenu](docs/screenshots/submenu-power.png) | ![Wi-Fi submenu](docs/screenshots/submenu-wifi.png) | ![Bluetooth submenu](docs/screenshots/submenu-bluetooth.png) |
+
+### Calendar, Overview, App Grid & Screenshot UI
+| Calendar | Overview & Dock |
+| --- | --- |
+| ![Calendar](docs/screenshots/calendar.png) | ![Overview](docs/screenshots/overview.png) |
+
+| App Grid | Screenshot UI |
+| --- | --- |
+| ![App Grid](docs/screenshots/app-grid.png) | ![Screenshot UI](docs/screenshots/screenshot-ui.png) |
 
 ## Visual specification
 
