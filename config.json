@@ -32,7 +32,6 @@
     },
     "alignment": {
         "first_button_center": 20.5,
-        "firefox_offset_x": 7.5,
-        "chromium_margin_left_adjust": 5
+        "firefox_offset_x": 7.5
     }
 }

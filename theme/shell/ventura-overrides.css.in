@@ -1,0 +1,680 @@
+
+/* ==========================================================================
+ * Ventura authoritative overrides (adapted M3E-GNOME Shell 51.2, rose-dominant)
+ * - Top bar: 100% transparent, 3 independent charcoal pills (@@tb_pill_hex@@ @ @@tb_op_pct@@%)
+ *   with Ice Cyan (@@tb_fg@@) foreground, native height/typography, Medium 500 clock
+ * - Quick Settings: @@qs_op_pct@@% neutral graphite tint (@@panel_surface@@), 2-column layout
+ * - Calendar panel: @@cal_op_pct@@% neutral graphite tint (high legibility over text)
+ * - Other frosted surfaces: @@fr_op_pct@@% neutral graphite tint, thin low-opacity border
+ * - Cards: opaque @@surface_elevated@@ with 22px rounded corners (zero stacked bleed-through)
+ * - Accents: Rose primary (@@primary@@), Lavender secondary (@@secondary@@), Cyan tertiary (@@tertiary@@)
+ * - Typography: Roboto (direct family name avoids StThemeNode parse warnings)
+ * ========================================================================== */
+
+stage {
+  font-family: Roboto;
+  color: @@fg@@;
+}
+
+/* Fully transparent top bar across all modes; space between the three pill groups stays transparent. */
+#panel,
+#panel:overview,
+#panel.unlock-screen,
+#panel.login-screen,
+#panel.lock-screen,
+#panel.m3e-on-overview {
+  background-color: transparent;
+  background-gradient-direction: none;
+  background-gradient-start: transparent;
+  background-gradient-end: transparent;
+  border: none;
+  box-shadow: none;
+  height: 2.2em;
+  padding: 0 6px;
+  font-family: Roboto;
+  color: @@tb_fg@@;
+}
+
+/* Keep .clock-display container transparent so the pill lives strictly on .clock (no nested pills). */
+#panel .panel-button.clock-display,
+#panel .panel-button.clock-display:hover,
+#panel .panel-button.clock-display:focus,
+#panel .panel-button.clock-display:active,
+#panel .panel-button.clock-display:checked,
+#panel .panel-button.clock-display:active:hover,
+#panel .panel-button.clock-display:checked:hover,
+#panel:overview .panel-button.clock-display,
+#panel:overview .panel-button.clock-display:hover,
+#panel:overview .panel-button.clock-display:focus,
+#panel:overview .panel-button.clock-display:active,
+#panel:overview .panel-button.clock-display:checked,
+#panel:overview .panel-button.clock-display:active:hover,
+#panel:overview .panel-button.clock-display:checked:hover {
+  background-color: transparent;
+  box-shadow: none;
+  color: @@tb_fg@@;
+  margin: 0;
+  padding: 0;
+  -natural-hpadding: 0;
+  -minimum-hpadding: 0;
+}
+
+/* Left pill (workspaces) & right pill (system indicators): independent floating charcoal pills. */
+#panel #panelLeft .panel-button,
+#panel #panelRight .panel-button,
+#panel:overview #panelLeft .panel-button,
+#panel:overview #panelRight .panel-button,
+#panel.m3e-on-overview #panelLeft .panel-button,
+#panel.m3e-on-overview #panelRight .panel-button,
+#panel .panel-button.clock-display .clock,
+#panel:overview .panel-button.clock-display .clock,
+#panel.m3e-on-overview .panel-button.clock-display .clock {
+  background-color: @@tb_pill_bg@@;
+  color: @@tb_fg@@;
+  border-radius: 9999px;
+  box-shadow: none;
+  font-family: Roboto;
+  height: 28px;
+  min-height: 28px;
+  margin: 3px 2px;
+}
+
+#panel #panelLeft .panel-button,
+#panel:overview #panelLeft .panel-button {
+  -natural-hpadding: 14px;
+  -minimum-hpadding: 12px;
+}
+
+#panel #panelRight .panel-button,
+#panel:overview #panelRight .panel-button {
+  -natural-hpadding: 14px;
+  -minimum-hpadding: 12px;
+}
+
+#panel #panelRight .panel-button .panel-status-indicators-box,
+#panel:overview #panelRight .panel-button .panel-status-indicators-box {
+  spacing: 12px;
+}
+
+#panel #panelRight .panel-button .power-status.panel-status-indicators-box,
+#panel:overview #panelRight .panel-button .power-status.panel-status-indicators-box {
+  spacing: 0;
+}
+
+#panel .panel-button.clock-display .clock,
+#panel:overview .panel-button.clock-display .clock {
+  font-weight: 500;
+  padding: 0 14px;
+}
+
+#panel .panel-button.clock-display .messages-indicator,
+#panel:overview .panel-button.clock-display .messages-indicator {
+  color: @@tb_fg@@;
+  background-color: transparent;
+}
+
+/* Hover: slightly brightened charcoal with subtle Ice Cyan ring (zero nested boxes). */
+#panel #panelLeft .panel-button:hover,
+#panel #panelRight .panel-button:hover,
+#panel:overview #panelLeft .panel-button:hover,
+#panel:overview #panelRight .panel-button:hover,
+#panel.m3e-on-overview #panelLeft .panel-button:hover,
+#panel.m3e-on-overview #panelRight .panel-button:hover,
+#panel .panel-button.clock-display:hover .clock,
+#panel:overview .panel-button.clock-display:hover .clock,
+#panel.m3e-on-overview .panel-button.clock-display:hover .clock {
+  background-color: @@tb_pill_hover_bg@@;
+  box-shadow: inset 0 0 0 1px @@tb_pill_hover_ring@@;
+  color: @@tb_fg@@;
+}
+
+/* Keyboard focus ring matching Ice Cyan pill palette. */
+#panel #panelLeft .panel-button:focus,
+#panel #panelRight .panel-button:focus,
+#panel:overview #panelLeft .panel-button:focus,
+#panel:overview #panelRight .panel-button:focus,
+#panel .panel-button.clock-display:focus .clock,
+#panel:overview .panel-button.clock-display:focus .clock {
+  background-color: @@tb_pill_hover_bg@@;
+  box-shadow: inset 0 0 0 1px @@tb_pill_focus_ring@@;
+  color: @@tb_fg@@;
+}
+
+/* Active / checked / menu open:
+ * - Left & center pills invert cleanly to Ice Cyan (#A5E5FF) with charcoal fg (#16161E).
+ * - Right pill stays deep charcoal with a crisp 1.5px Ice Cyan ring so the battery pill's
+ *   cutout percentage digits (drawn via cairo CLEAR over Lavender/Cyan/Rose fills) keep high contrast! */
+#panel #panelLeft .panel-button:active,
+#panel #panelLeft .panel-button:active:focus,
+#panel #panelLeft .panel-button:active:hover,
+#panel #panelLeft .panel-button:checked,
+#panel #panelLeft .panel-button:checked:focus,
+#panel #panelLeft .panel-button:checked:hover,
+#panel:overview #panelLeft .panel-button:active,
+#panel:overview #panelLeft .panel-button:checked,
+#panel:overview #panelLeft .panel-button:checked:hover,
+#panel.m3e-on-overview #panelLeft .panel-button:active,
+#panel.m3e-on-overview #panelLeft .panel-button:checked,
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:active:focus .clock,
+#panel .panel-button.clock-display:active .clock:hover,
+#panel .panel-button.clock-display:checked .clock,
+#panel .panel-button.clock-display:checked:focus .clock,
+#panel .panel-button.clock-display:checked .clock:hover,
+#panel:overview .panel-button.clock-display:active .clock,
+#panel:overview .panel-button.clock-display:checked .clock,
+#panel.m3e-on-overview .panel-button.clock-display:active .clock,
+#panel.m3e-on-overview .panel-button.clock-display:checked .clock {
+  background-color: @@tb_fg@@;
+  color: @@tb_pill_hex@@;
+  box-shadow: none;
+}
+
+#panel #panelRight .panel-button:active,
+#panel #panelRight .panel-button:active:focus,
+#panel #panelRight .panel-button:active:hover,
+#panel #panelRight .panel-button:checked,
+#panel #panelRight .panel-button:checked:focus,
+#panel #panelRight .panel-button:checked:hover,
+#panel:overview #panelRight .panel-button:active,
+#panel:overview #panelRight .panel-button:checked,
+#panel:overview #panelRight .panel-button:checked:hover,
+#panel.m3e-on-overview #panelRight .panel-button:active,
+#panel.m3e-on-overview #panelRight .panel-button:checked {
+  background-color: rgba(@@tb_r@@, @@tb_g@@, @@tb_b@@, 0.94);
+  box-shadow: inset 0 0 0 1.5px @@tb_fg@@;
+  color: @@tb_fg@@;
+}
+
+#panel .panel-button#panelActivities .workspace-dot,
+#panel:overview .panel-button#panelActivities .workspace-dot {
+  background-color: @@tb_fg@@;
+  min-width: 0.5455em;
+  min-height: 0.5455em;
+}
+
+#panel .panel-button#panelActivities:active .workspace-dot,
+#panel .panel-button#panelActivities:checked .workspace-dot,
+#panel:overview .panel-button#panelActivities:active .workspace-dot,
+#panel:overview .panel-button#panelActivities:checked .workspace-dot {
+  background-color: @@tb_pill_hex@@;
+}
+
+#panel .panel-button .system-status-icon {
+  icon-size: 16px;
+  padding: 0 2px;
+  margin: 0;
+  color: @@tb_fg@@;
+}
+
+#panel .panel-button:active .system-status-icon,
+#panel .panel-button:checked .system-status-icon,
+#panel:overview .panel-button:active .system-status-icon,
+#panel:overview .panel-button:checked .system-status-icon {
+  color: @@tb_fg@@;
+}
+
+/* Horizontal Android 16 battery pill (reused from m3e-gnome-extensions/status-bar)
+ * Shared state colors are declared in status-bar's stylesheet.css so st_sheet passes cleanly. */
+#panel .status-bar-battery {
+  -status-bar-height: @@bat_tb_h@@px;
+  -status-bar-low: @@error@@;
+  color: @@fg@@;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.quick-settings-system-item .power-item.ventura-qs-battery-btn,
+.quick-settings-system-item .power-item.ventura-qs-battery-btn:hover,
+.quick-settings-system-item .power-item.ventura-qs-battery-btn:focus,
+.quick-settings-system-item .power-item.ventura-qs-battery-btn:active {
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9999px;
+  box-shadow: none;
+}
+
+.quick-settings-system-item .power-item.ventura-qs-battery-btn:hover {
+  box-shadow: 0 0 0 2px rgba(@@fg_r@@, @@fg_g@@, @@fg_b@@, 0.22);
+}
+
+.quick-settings-system-item .power-item.ventura-qs-battery-btn:focus {
+  box-shadow: 0 0 0 2px rgba(@@tg_r@@, @@tg_g@@, @@tg_b@@, 0.55);
+}
+
+.qs-status-bar-battery {
+  -status-bar-height: @@bat_qs_h@@px;
+  -status-bar-low: @@error@@;
+  color: @@fg@@;
+  font-weight: 700;
+}
+
+/* Quick Settings: @@qs_op_pct@@% neutral graphite tint, native 2-column desktop proportions */
+.popup-menu-content.quick-settings {
+  background-color: @@qs_bg@@;
+  border: 1px solid @@border@@;
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(13, 14, 20, 0.45);
+}
+
+.quick-settings-grid {
+  spacing-rows: 10px;
+  spacing-columns: 10px;
+}
+
+.quick-toggle,
+.quick-toggle-has-menu {
+  min-height: 54px;
+}
+
+.quick-settings-grid > .quick-toggle,
+.quick-settings-grid > .quick-toggle-has-menu {
+  min-width: 186px;
+  max-width: 186px;
+}
+
+.quick-toggle > StBoxLayout,
+.quick-toggle:ltr > StBoxLayout,
+.quick-toggle:rtl > StBoxLayout {
+  padding: 0 12px 0 8px;
+  spacing: 8px;
+}
+
+.quick-toggle .quick-toggle-icon {
+  icon-size: 20px;
+  padding: 10px;
+}
+
+.quick-toggle .quick-toggle-title {
+  font-size: 10.5pt;
+  font-weight: 500;
+}
+
+.quick-toggle .quick-toggle-subtitle {
+  font-size: 9pt;
+}
+
+/* Active tiles: noticeably flatter rounded rectangles (Rose primary, Lavender secondary, Cyan tertiary);
+ * Inactive tiles: graphite #292A33 fully rounded pills clearly separated from #1C1D25 panel. */
+.quick-toggle,
+.quick-toggle-has-menu {
+  background-color: @@inactive_tile_bg@@;
+  color: @@fg@@;
+  border-radius: 9999px;
+}
+
+.quick-toggle:hover,
+.quick-toggle:focus:hover {
+  background-color: @@inactive_tile_bg@@;
+  box-shadow: inset 0 0 0 100px rgba(@@fg_r@@, @@fg_g@@, @@fg_b@@, 0.08);
+  color: @@fg@@;
+}
+
+.quick-toggle:checked,
+.quick-toggle:checked:hover,
+.quick-toggle:checked:focus {
+  background-color: @@primary@@;
+  color: @@bg_deep@@;
+  border-radius: 16px;
+}
+
+.quick-toggle-has-menu:checked {
+  background-color: @@primary@@;
+  color: @@bg_deep@@;
+  border-radius: 16px;
+}
+
+/* Semantic secondary (Lavender) & tertiary (Cyan) accents tagged by m3e-motion semantic-accents.js */
+.quick-toggle.ventura-accent-secondary:checked,
+.quick-toggle.ventura-accent-secondary:checked:hover,
+.quick-toggle.ventura-accent-secondary:checked:focus,
+.quick-toggle-has-menu.ventura-accent-secondary:checked {
+  background-color: @@secondary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle.ventura-accent-tertiary:checked,
+.quick-toggle.ventura-accent-tertiary:checked:hover,
+.quick-toggle.ventura-accent-tertiary:checked:focus,
+.quick-toggle-has-menu.ventura-accent-tertiary:checked {
+  background-color: @@tertiary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-has-menu .quick-toggle .quick-toggle-icon {
+  background-color: @@inactive_badge_bg@@;
+  color: @@fg@@;
+  border-radius: 9999px;
+}
+
+.quick-toggle-has-menu:checked .quick-toggle,
+.quick-toggle-has-menu:checked .quick-toggle:hover,
+.quick-toggle-has-menu:checked .quick-toggle:checked,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:hover,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:focus,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:checked,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:checked:hover {
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-has-menu .quick-toggle:ltr:checked,
+.quick-toggle-has-menu .quick-toggle:ltr:checked:hover,
+.quick-toggle-has-menu .quick-toggle:ltr:checked:active {
+  border-radius: 16px 0 0 16px;
+}
+
+.quick-toggle-has-menu .quick-toggle:rtl:checked,
+.quick-toggle-has-menu .quick-toggle:rtl:checked:hover,
+.quick-toggle-has-menu .quick-toggle:rtl:checked:active {
+  border-radius: 0 16px 16px 0;
+}
+
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:ltr:checked,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:ltr {
+  border-radius: 0 16px 16px 0;
+}
+
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:rtl:checked,
+.quick-settings .quick-toggle-has-menu:checked .quick-toggle-menu-button:rtl {
+  border-radius: 16px 0 0 16px;
+}
+
+.quick-toggle-has-menu .quick-toggle:ltr:checked:last-child,
+.quick-toggle-has-menu .quick-toggle:rtl:checked:last-child {
+  border-radius: 16px;
+}
+
+.quick-toggle-has-menu .quick-toggle:checked .quick-toggle-icon {
+  background-color: @@active_badge_bg@@;
+  color: @@bg_deep@@;
+  border-radius: 12px;
+}
+
+.quick-settings .quick-toggle-has-menu .quick-toggle-menu-button StIcon {
+  icon-size: 18px;
+}
+
+.quick-settings-system-item .power-item,
+.quick-settings-system-item .icon-button,
+.quick-settings-system-item .icon-button:focus,
+.quick-settings-system-item .icon-button:focus:hover {
+  background-color: @@inactive_tile_bg@@;
+  color: @@fg@@;
+}
+
+.quick-settings-system-item .icon-button:hover,
+.quick-settings-system-item .power-item:hover {
+  background-color: @@inactive_tile_bg@@;
+  box-shadow: inset 0 0 0 100px rgba(@@fg_r@@, @@fg_g@@, @@fg_b@@, 0.08);
+  color: @@fg@@;
+}
+
+.quick-settings-system-item .icon-button StIcon {
+  icon-size: 20px;
+}
+
+/* Quick Settings submenus:
+ * - Container horizontal padding (6px) creates the rounded highlight inset without
+ *   shifting individual row boxes with margins.
+ * - min-height: 0 + padding: 8px 10px overrides upstream 33-tile-menu.css's
+ *   48px / padding: 0 rule, restoring clean single-line vertical alignment for
+ *   Wi-Fi and Bluetooth icon+label rows while keeping 10px rounded highlights. */
+.quick-toggle-menu,
+.quick-toggle-menu:hover,
+.quick-toggle-menu:active,
+.quick-toggle-menu:active:hover,
+.quick-toggle-menu:active:focus,
+.quick-toggle-menu:focus,
+.quick-toggle-menu:focus:hover,
+.quick-toggle-menu:insensitive {
+  padding: 12px 6px;
+}
+
+.quick-toggle-menu .header {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.quick-toggle-menu .header .icon.active {
+  background-color: @@primary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-menu.ventura-accent-secondary .header .icon.active {
+  background-color: @@secondary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-menu.ventura-accent-tertiary .header .icon.active {
+  background-color: @@tertiary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-item .slider,
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-item .slider:hover,
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-item .slider:active,
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-item .slider:focus {
+  -barlevel-active-background-color: @@secondary@@;
+  color: @@secondary@@;
+}
+
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-level .icon-button:checked,
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-level .icon-button:checked:hover,
+.quick-toggle-menu.ventura-accent-secondary .keyboard-brightness-level .icon-button:checked:focus {
+  background-color: @@secondary@@;
+  color: @@bg_deep@@;
+}
+
+.quick-toggle-menu .popup-menu-item,
+.quick-toggle-menu .popup-menu-item:hover,
+.quick-toggle-menu .popup-menu-item:focus,
+.quick-toggle-menu .popup-menu-item:selected,
+.quick-toggle-menu .popup-menu-item:active,
+.quick-toggle-menu .popup-menu-item:active:hover,
+.quick-toggle-menu .popup-menu-item:active:focus {
+  min-height: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.quick-toggle-menu .popup-menu-item.popup-separator-menu-item {
+  min-height: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+  margin: 2px 10px;
+}
+
+/* Consistent rounded highlights across generic popup menus and nested submenus
+ * (.popup-menu-content already carries 4px padding, so 2px margin = 6px total inset). */
+.popup-menu-content > .popup-menu-item,
+.popup-menu-content > .popup-menu-section > .popup-menu-item {
+  margin: 0 2px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+
+.popup-sub-menu .popup-menu-item,
+.popup-sub-menu .popup-menu-item:last-child,
+.popup-sub-menu .popup-menu-section:last-child .popup-menu-item:last-child,
+.popup-menu-content > .popup-sub-menu:last-child .popup-menu-item:last-child {
+  margin: 0 6px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+
+.popup-menu-item.popup-submenu-menu-item:checked,
+.popup-menu-content > .popup-menu-item.popup-submenu-menu-item:checked:first-child,
+.popup-menu-content > .popup-menu-section:first-child > .popup-menu-item.popup-submenu-menu-item:checked:first-child {
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.popup-menu-content > .popup-menu-item.popup-separator-menu-item,
+.popup-menu-content > .popup-menu-section > .popup-menu-item.popup-separator-menu-item,
+.popup-sub-menu .popup-menu-item.popup-separator-menu-item {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Desktop-proportioned M3 Expressive segmented sliders:
+ * - Unfilled track: #363743 (clearly visible against #1C1D25 panel & #292A33 inactive pills)
+ * - Volume / default: Rose (#F7768E) filled track + matching handle (`color`)
+ * - Brightness (.ventura-accent-secondary): Lavender (#BB9AF7) filled track + matching handle */
+.slider,
+.slider:hover,
+.slider:active,
+.slider:focus {
+  -barlevel-height: 28px;
+  -barlevel-background-color: @@slider_track_bg@@;
+  -barlevel-active-background-color: @@primary@@;
+  -barlevel-overdrive-color: @@error@@;
+  -slider-handle-radius: 2px;
+  color: @@primary@@;
+}
+
+.quick-slider .slider,
+.quick-slider .slider:hover,
+.quick-slider .slider:active,
+.quick-slider .slider:focus {
+  -barlevel-background-color: @@slider_track_bg@@;
+}
+
+.quick-slider.ventura-accent-secondary .slider,
+.quick-slider.ventura-accent-secondary .slider:hover,
+.quick-slider.ventura-accent-secondary .slider:active,
+.quick-slider.ventura-accent-secondary .slider:focus {
+  -barlevel-active-background-color: @@secondary@@;
+  color: @@secondary@@;
+}
+
+.quick-slider .icon-button.flat:first-child:ltr {
+  margin-left: 4px;
+}
+
+/* Monochrome brightness/volume icons in Quick Settings */
+.quick-slider .icon-button StIcon {
+  icon-size: 20px;
+  color: @@fg@@;
+  -st-icon-style: symbolic;
+}
+
+/* Other frosted surfaces: @@fr_op_pct@@% dark tint, thin low-opacity border.
+ * Reuse the notification banner's 22px rounded-rectangle card geometry across
+ * calendar notifications and comparable cards (never 3px welded seams or ellipses). */
+.popup-menu-content,
+.popup-menu-content.datemenu-popover,
+.modal-dialog,
+.osd-window,
+.switcher-list,
+.workspace-switcher-container,
+.screenshot-ui-panel {
+  background-color: @@frost_bg@@;
+  border: 1px solid @@border@@;
+}
+
+.popup-menu-content.datemenu-popover {
+  background-color: @@cal_bg@@;
+  border-radius: 22px;
+  padding: 14px;
+}
+
+.datemenu-calendar-column .datemenu-displays-box,
+.message-list-sections,
+.message-list-section-list {
+  spacing: 8px;
+}
+
+.message,
+.message:focus,
+.message-view .message,
+.message:m3e-first,
+.message:m3e-last,
+.message:m3e-first:m3e-last,
+.message-view .message:m3e-first,
+.message-view .message:m3e-last,
+.message-view .message:m3e-first:m3e-last,
+.message:second-in-stack,
+.message:lower-in-stack,
+.events-button,
+.events-button:focus,
+.events-button:m3e-first,
+.events-button:m3e-last,
+.events-button:m3e-first:m3e-last,
+.world-clocks-button,
+.world-clocks-button:focus,
+.world-clocks-button:m3e-first,
+.world-clocks-button:m3e-last,
+.world-clocks-button:m3e-first:m3e-last,
+.weather-button,
+.weather-button:focus,
+.weather-button:m3e-first,
+.weather-button:m3e-last,
+.weather-button:m3e-first:m3e-last {
+  background-color: @@card_bg@@;
+  border: 1px solid @@border@@;
+  border-radius: 22px;
+}
+
+.message:hover,
+.events-button:hover,
+.world-clocks-button:hover,
+.weather-button:hover {
+  background-color: @@card_bg@@;
+  box-shadow: inset 0 0 0 100px rgba(@@fg_r@@, @@fg_g@@, @@fg_b@@, 0.08);
+}
+
+/* Restore native GNOME Screenshot UI geometry (remove upstream M3E's 9999px stadium ellipse). */
+.screenshot-ui-panel {
+  border-radius: 32px;
+  padding: 18px;
+  padding-bottom: 12px;
+  margin-bottom: 4em;
+  spacing: 12px;
+}
+
+.screenshot-ui-type-button,
+.screenshot-ui-type-button:first-child,
+.screenshot-ui-type-button:last-child,
+.screenshot-ui-type-button:first-child:rtl,
+.screenshot-ui-type-button:last-child:rtl,
+.screenshot-ui-type-button:active,
+.screenshot-ui-type-button:first-child:active,
+.screenshot-ui-type-button:last-child:active,
+.screenshot-ui-type-button:first-child:active:rtl,
+.screenshot-ui-type-button:last-child:active:rtl,
+.screenshot-ui-type-button:checked,
+.screenshot-ui-type-button:checked:hover,
+.screenshot-ui-type-button:checked:active,
+.screenshot-ui-type-button:checked:focus,
+.screenshot-ui-type-button:checked:rtl,
+.screenshot-ui-type-button:checked:hover:rtl,
+.screenshot-ui-type-button:checked:active:rtl,
+.screenshot-ui-type-button:checked:focus:rtl {
+  min-width: 48px;
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+
+.screenshot-ui-type-button .icon-label-button-container > StIcon {
+  icon-size: 32px;
+}
+
+.calendar .calendar-day-heading {
+  color: @@fg_secondary@@;
+}
+
+.calendar .calendar-day.calendar-today {
+  background-color: @@primary@@;
+  color: @@bg_deep@@;
+  font-weight: 600;
+}

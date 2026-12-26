@@ -113,17 +113,24 @@ class M3ETargetsTests(unittest.TestCase):
         self.assertIn("this._color('-status-bar-track')", sb_bat)
         self.assertIn("this._color('-status-bar-bolt')", sb_bat)
         self.assertIn("new Battery('qs-status-bar-battery')", sb_bat)
-        self.assertIn('powerToggle.set_child(origChild)', sb_bat)
+        self.assertIn('cur.powerToggle.set_child(cur.origChild)', sb_bat)
         self.assertIn('.ventura-qs-battery-btn', css)
         self.assertIn('.qs-status-bar-battery', css)
 
+        self.assertNotIn('volume.js', sb)
         mo = dict(render({}, 'm3e-motion'))
         mo_ext = mo['extension.js'].decode('utf-8')
         self.assertIn('Notifications, Switch, Slider, Tiles, Search, SemanticAccents', mo_ext)
         self.assertNotIn('Menus', mo_ext.split('const MODULES = [', 1)[1].split('];', 1)[0])
         self.assertNotIn('Windows, Workspaces', mo_ext)
+        self.assertNotIn('components/menus.js', mo)
+        self.assertNotIn('motion/windows.js', mo)
         self.assertIn('const HANDLE_HEIGHT = 36;', mo['components/slider.js'].decode('utf-8'))
-        menus = mo['components/menus.js'].decode('utf-8')
+        # Still verify Shell 51.2 BoxPointer compatibility patch directly against upstream menus.js.
+        from theme.m3e.patches import patch_m3e_motion_menus
+        from theme.m3e.upstream import M3E_EXT_REPO
+        upstream_menus = (M3E_EXT_REPO / 'extensions/m3e-motion@maximeallanic.github.io/components/menus.js').read_text(encoding='utf-8')
+        menus = patch_m3e_motion_menus(upstream_menus)
         self.assertIn('box._muteKeys.enabled = false;', menus)
         self.assertIn('box._muteInput.enabled = true;', menus)
         self.assertNotIn('box._muteKeys = false;', menus)
@@ -148,7 +155,7 @@ class M3ETargetsTests(unittest.TestCase):
         self.assertIn('m3e/spring.js', mx)
 
     def test_missing_upstream_error_identifies_target(self):
-        with patch('theme.m3e_compiler.M3E_SHELL_DIR', self.root / 'missing'):
+        with patch('theme.m3e.shell_css.M3E_SHELL_DIR', self.root / 'missing'):
             with self.assertRaises(FileNotFoundError) as ctx:
                 compile_m3e_shell_css()
             self.assertIn('gnome-shell', str(ctx.exception))

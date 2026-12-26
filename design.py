@@ -5,7 +5,8 @@ import struct
 import zlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+from theme.tokens import ROOT, load_tokens, resolve_value
+
 BUTTONS = ('close', 'minimize', 'maximize', 'restore')
 STATES = ('', '-hover', '-pressed', '-inactive', '-inactive-hover', '-inactive-pressed', '-symbol')
 
@@ -21,7 +22,7 @@ def validate(c):
     keys(g, 'diameter hitbox_width hitbox_height center_spacing visible_gap group_offset symbol_size gtk3_adjacent gtk4_border_spacing')
     keys(b, 'duration_ms symbols_on_hover inactive_muted pressed_opacity')
     keys(r, 'custom-style corner-radius round-maximized round-libadwaita-apps round-libhandy-apps')
-    keys(a, 'first_button_center firefox_offset_x chromium_margin_left_adjust')
+    keys(a, 'first_button_center firefox_offset_x')
     for k, v in a.items():
         if type(v) not in (int, float) or not 0 <= v <= 64:
             raise ValueError(k)
@@ -49,7 +50,6 @@ def config():
     # exact #RRGGBB strings with zero duplicated hex values.
     colors = raw.get('colors')
     if isinstance(colors, dict) and any(isinstance(v, str) and v.startswith('$') for v in colors.values()):
-        from theme import load_tokens, resolve_value
         tokens = load_tokens()
         raw['colors'] = {
             k: (resolve_value(tokens, v)[0] if isinstance(v, str) and v.startswith('$') else v)
