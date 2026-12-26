@@ -16,94 +16,19 @@ from .config_files import (
     render_vmoptions_fragment,
 )
 from .css import gtk, gecko
+from .registry import REGISTRY, SPECS, TARGETS, TARGET_TIERS, ids_for_family
 
-# Tiered registry: core | adapter | optional | experimental | developer
-TARGET_TIERS = {
-    'gtk3': 'core',
-    'gtk4': 'core',
-    'layout': 'core',
-    'firefox': 'adapter',
-    'thunderbird': 'adapter',
-    'librewolf': 'adapter',
-    'waterfox': 'adapter',
-    'floorp': 'adapter',
-    'zen': 'adapter',
-    'obsidian': 'adapter',
-    'vscode': 'adapter',
-    'brave-flags': 'adapter',
-    'chromium-flags': 'adapter',
-    'chrome-flags': 'adapter',
-    'electron-flags': 'adapter',
-    'code-flags': 'adapter',
-    'chromium-prefs': 'adapter',
-    'rounding': 'adapter',
-    'qt6-wayland': 'optional',
-    'gnome-shell': 'adapter',
-    'm3e-status-bar': 'optional',
-    'm3e-motion': 'optional',
-    'm3e-extensions': 'optional',
-    'gnome-shell-icons': 'adapter',
-    'gnome-shell-ext': 'experimental',
-    'jetbrains-vmoptions': 'experimental',
-    'jetbrains-plugin': 'experimental',
-    'qt': 'developer',
-    'java': 'developer',
-    'electron': 'developer',
-    'graphics': 'developer',
-    'assets': 'developer',
-}
-
-TARGETS = {
-    'gtk3': 'GTK 3.24 header bars, libhandy, libdecor-gtk, Chromium GTK3',
-    'gtk4': 'GTK 4 window controls, libadwaita, mutter-x11-frames, Chromium GTK4',
-    'layout': 'GNOME button order (opt-in)',
-    'firefox': 'Firefox / ESR browser.xhtml userChrome.css',
-    'thunderbird': 'Thunderbird messenger.xhtml userChrome.css',
-    'librewolf': 'LibreWolf browser.xhtml userChrome.css',
-    'waterfox': 'Waterfox browser.xhtml userChrome.css',
-    'floorp': 'Floorp browser.xhtml userChrome.css',
-    'zen': 'Zen Browser browser.xhtml userChrome.css',
-    'obsidian': 'Obsidian Linux CSS snippet (active, inactive, restore)',
-    'vscode': 'VS Code / VSCodium / Cursor native frame setting (JSONC)',
-    'brave-flags': 'Brave Arch/CachyOS brave-flags.conf (--gtk-version=4)',
-    'chromium-flags': 'Chromium Arch/CachyOS chromium-flags.conf (--gtk-version=4)',
-    'chrome-flags': 'Google Chrome Arch/CachyOS chrome-flags.conf (--gtk-version=4)',
-    'electron-flags': 'Electron Arch/CachyOS electron-flags.conf (--ozone-platform-hint)',
-    'code-flags': 'VS Code Arch/CachyOS code-flags.conf (--ozone-platform-hint)',
-    'chromium-prefs': 'Chromium/Brave/Chrome Preferences JSON (GTK system theme)',
-    'rounding': 'Rounded Window Corners Native (opt-in)',
-    'qt6-wayland': 'Compiled Qt6 Wayland decoration plugin (opt-in build)',
-    'gnome-shell': 'GNOME Shell 51.2 stylesheet (adapted MIT m3e-gnome + Tokyo Night tokens)',
-    'm3e-status-bar': 'Upstream M3E status-bar extension (InkWidth + horizontal Battery pill, no Volume override)',
-    'm3e-motion': 'Upstream M3E motion extension (UI components only, HANDLE_HEIGHT=26, Shell 51.2 patch)',
-    'm3e-extensions': 'Upstream M3E extensions loader + Dash to Dock springs + m3e-extensions.css',
-    'gnome-shell-icons': 'Legacy Phase 2 symbolic status icon overlay (superseded by m3e-status-bar)',
-    'gnome-shell-ext': 'SUSPENDED custom Shell loader extension (do not deploy or re-enable)',
-    'jetbrains-vmoptions': 'JetBrains *.vmoptions optional XToolkit fallback (opt-in)',
-    'jetbrains-plugin': 'IntelliJ Platform JBR 25 plugin source (experimental)',
-    'qt': 'Qt Quick and Qt Widgets developer source',
-    'java': 'Swing and JavaFX developer source',
-    'electron': 'Web controls for app developers',
-    'graphics': 'SDL launcher and GLFW initialization fragment',
-    'assets': 'SVG and PNG asset pack',
-}
-
-GTK = ('gtk3', 'gtk4')
-GECKO = ('firefox', 'thunderbird', 'librewolf', 'waterfox', 'floorp', 'zen')
+GTK = ids_for_family('gtk')
+GECKO = ids_for_family('gecko')
 FILES = GTK + GECKO
-FLAGS = tuple(CHROMIUM_FLAGS_FILES.keys())
-APPS = ('obsidian', 'vscode', 'chromium-prefs', 'jetbrains-vmoptions')
-SETTINGS = ('layout', 'rounding')
-QT_PLUGIN = ('qt6-wayland',)
-SHELL_TARGETS = (
-    'gnome-shell',
-    'm3e-status-bar',
-    'm3e-motion',
-    'm3e-extensions',
-    'gnome-shell-icons',
-    'gnome-shell-ext',
-)
-COMPONENTS = ('qt', 'java', 'electron', 'graphics', 'assets', 'jetbrains-plugin')
+FLAGS = ids_for_family('flags')
+APPS = ids_for_family('app')
+SETTINGS = ids_for_family('settings')
+QT_PLUGIN = ids_for_family('qt_plugin')
+SHELL_TARGETS = ids_for_family('shell')
+SUSPENDED_TARGETS = tuple(s.id for s in SPECS if s.suspended)
+LEGACY_TARGETS = tuple(s.id for s in SPECS if s.legacy)
+COMPONENTS = ids_for_family('component')
 
 
 def detected_qt6_version():
@@ -158,7 +83,6 @@ def _template_values(c):
         'corner_radius': r['corner-radius'],
         'first_button_center': align['first_button_center'],
         'firefox_offset_x': align['firefox_offset_x'],
-        'chromium_margin_left_adjust': align['chromium_margin_left_adjust'],
         'color_close': col['close'],
         'color_minimize': col['minimize'],
         'color_maximize': col['maximize'],

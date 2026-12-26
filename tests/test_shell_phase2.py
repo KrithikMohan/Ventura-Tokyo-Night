@@ -154,18 +154,25 @@ class ShellPhase2Tests(unittest.TestCase):
         user_icons.parent.mkdir(parents=True, exist_ok=True)
         user_icons.write_text('[Icon Theme]\nName=UserCustom\n', encoding='utf-8')
 
-        for target in ('gnome-shell', 'gnome-shell-icons', 'gnome-shell-ext'):
+        for target in ('gnome-shell', 'gnome-shell-icons'):
             self.cli('generate', '--target', target)
             self.cli('apply', '--target', target, '--dry-run')
             self.cli('apply', '--target', target)
             self.assertIn('No changes', self.cli('apply', '--target', target))
+
+        # Suspended legacy extension can still generate for inspection, but apply must be refused.
+        self.cli('generate', '--target', 'gnome-shell-ext')
+        with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stderr(io.StringIO()) as err:
+            self.cli('apply', '--target', 'gnome-shell-ext')
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('SUSPENDED', err.getvalue())
 
         css_dest = self.root / 'data/themes/Ventura-Tokyo-Night/gnome-shell/gnome-shell.css'
         icon_dest = self.root / 'data/ventura-tokyo-night/shell-icons/manifest.json'
         ext_dest = self.root / 'data/gnome-shell/extensions/ventura-tokyo-night-shell@krithikmohan.github.io/extension.js'
         self.assertTrue(css_dest.is_file())
         self.assertTrue(icon_dest.is_file())
-        self.assertTrue(ext_dest.is_file())
+        self.assertFalse(ext_dest.exists())
         # Never wrote into ~/.local/share/icons/.
         self.assertFalse((self.root / 'data/icons/Ventura-Tokyo-Night-Symbols').exists())
         self.assertEqual(user_icons.read_text(encoding='utf-8'), '[Icon Theme]\nName=UserCustom\n')
@@ -182,11 +189,10 @@ class ShellPhase2Tests(unittest.TestCase):
         self.assertEqual(css_dest.read_bytes(), orig_css)
 
         # Roll back initial installs cleanly; user's custom icon theme remains untouched.
-        for _ in range(3):
+        for _ in range(2):
             self.cli('restore')
         self.assertFalse(css_dest.exists())
         self.assertFalse(icon_dest.exists())
-        self.assertFalse(ext_dest.exists())
         self.assertEqual(user_icons.read_text(encoding='utf-8'), '[Icon Theme]\nName=UserCustom\n')
         self.assertEqual(deployment.journals(), [])
 

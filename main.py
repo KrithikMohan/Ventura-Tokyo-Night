@@ -15,11 +15,14 @@ from adapters import (
     FLAGS,
     QT_PLUGIN,
     SHELL_TARGETS,
+    LEGACY_TARGETS,
+    SUSPENDED_TARGETS,
     COMPONENTS,
     build_qt6_wayland_plugin,
     render,
 )
 from adapters.detect import discover
+from adapters.registry import SPECS
 from adapters.jetbrains import (
     build_plugin as build_jetbrains_plugin,
     find_latest_artifact as find_jetbrains_artifact,
@@ -28,7 +31,8 @@ from adapters.jetbrains import (
 )
 from adapters.versions import compatible
 from design import ROOT, config
-from deployment import atomic, read, xdg, journals, plan, commit, restore
+from deployment import atomic, read, xdg, journals, incomplete_journals, journal_state, journal_summary, plan, commit, restore
+from doctor import run_doctor
 
 OUTPUT = ROOT / 'generated'
 
@@ -52,6 +56,9 @@ def run():
     sub = parser.add_subparsers(dest='cmd', required=True)
     for cmd in ('list-targets', 'compatibility', 'status', 'detect'):
         sub.add_parser(cmd)
+    doc = sub.add_parser('doctor', help='Run read-only health diagnostics for sources, installs, runtime, and recovery')
+    doc.add_argument('--target', choices=TARGETS, help='Limit installation checks to a single target')
+    doc.add_argument('-v', '--verbose', action='store_true', help='Show file paths, hashes, and diagnostic details')
     gen = sub.add_parser('generate')
     group = gen.add_mutually_exclusive_group(required=True)
     group.add_argument('--all', action='store_true')
@@ -114,6 +121,7 @@ def run():
     jb.add_argument('action', choices=('status', 'build', 'install', 'restore'))
     jb.add_argument('--ide-path', type=Path, help='Local JetBrains IDE path with bundled JBR JDK (for build)')
     jb.add_argument('--ide', action='append', default=[], help='Limit install to specific IDE slug/name (repeatable)')
+    jb.add_argument('--all', action='store_true', help='With restore, restore the entire latest backup instead of only jetbrains-plugin')
     jb.add_argument('--dry-run', action='store_true')
     jb.add_argument('-v', '--verbose', action='store_true', help='List every individual file path')
     a = parser.parse_args()
@@ -124,7 +132,7 @@ def run():
             print(json.dumps(jetbrains_status(plugin_dir), indent=2))
             return
         if a.action == 'restore':
-            restore(a.dry_run, verbose=a.verbose)
+            restore(a.dry_run, verbose=a.verbose, target=None if a.all else 'jetbrains-plugin')
             return
         if a.action == 'build':
             zip_path, meta = build_jetbrains_plugin(plugin_dir, ide_path=a.ide_path)
@@ -157,14 +165,24 @@ def run():
     if a.cmd == 'list-targets':
         for name, desc in TARGETS.items():
             tier = TARGET_TIERS.get(name, 'adapter')
-            print(f'{name} {desc} [{tier}]')
+            tag = ' [SUSPENDED]' if name in SUSPENDED_TARGETS else (' [LEGACY]' if name in LEGACY_TARGETS else '')
+            print(f'{name} {desc} [{tier}]{tag}')
         return
     if a.cmd == 'compatibility':
         print((ROOT / 'COMPATIBILITY.md').read_text())
         return
+    if a.cmd == 'doctor':
+        rep, code = run_doctor(target=a.target, verbose=a.verbose, output_dir=OUTPUT)
+        print(rep.format())
+        if code:
+            raise SystemExit(code)
+        return
     if a.cmd == 'status':
-        for path in journals():
-            print('Pending backup', path)
+        incomplete = incomplete_journals()
+        if incomplete:
+            print('WARNING: incomplete/interrupted transaction(s) detected. Recover with `python3 main.py restore` before applying new changes.')
+        for path, st in journal_summary():
+            print(f'Pending backup ({st})', path)
         for v in ('3', '4'):
             path = xdg('CONFIG', '.config') / f'gtk-{v}.0/ventura-tokyo-night/buttons.css'
             print(path, 'present' if path.is_file() else 'absent')
@@ -172,16 +190,12 @@ def run():
         print(qt_so, 'present' if qt_so.is_file() else 'absent')
         data_home = xdg('DATA', '.local/share')
         config_home = xdg('CONFIG', '.config')
-        for label, p, extra in (
-            ('gnome-shell', data_home / 'themes/Ventura-Tokyo-Night/gnome-shell/gnome-shell.css', ' (M3E adapted; requires user-theme)'),
-            ('m3e-status-bar', data_home / 'gnome-shell/extensions/status-bar@maximeallanic.github.io/extension.js', ' (InkWidth + Battery pill)'),
-            ('m3e-motion', data_home / 'gnome-shell/extensions/m3e-motion@maximeallanic.github.io/extension.js', ' (UI-only; Shell 51.2 patched)'),
-            ('m3e-extensions', data_home / 'gnome-shell/extensions/m3e-extensions@maximeallanic.github.io/extension.js', ' (Dash to Dock springs + CSS)'),
-            ('m3e-extensions-css', config_home / 'm3e-gnome/m3e-extensions.css', ''),
-            ('gnome-shell-icons', data_home / 'ventura-tokyo-night/shell-icons/manifest.json', ' (legacy Phase 2)'),
-            ('gnome-shell-ext', data_home / 'gnome-shell/extensions/ventura-tokyo-night-shell@krithikmohan.github.io/extension.js', ' (SUSPENDED — do not enable)'),
-        ):
-            print(f'{label}: {p}', 'present' if p.is_file() else 'absent', extra)
+        for spec in SPECS:
+            if spec.status_rel:
+                p = data_home / spec.status_rel
+                print(f'{spec.id}: {p}', 'present' if p.is_file() else 'absent', spec.status_note)
+        ext_css = config_home / 'm3e-gnome/m3e-extensions.css'
+        print(f'm3e-extensions-css: {ext_css}', 'present' if ext_css.is_file() else 'absent')
         jb_rep = jetbrains_status(OUTPUT / 'jetbrains-plugin')
         for ide in jb_rep['ides']:
             state = 'installed' if ide['installed'] else 'absent'
@@ -200,7 +214,8 @@ def run():
 
     c = config()
     if a.cmd == 'generate':
-        for target in ([a.target] if a.target else TARGETS):
+        gen_targets = [a.target] if a.target else [t for t in TARGETS if t not in LEGACY_TARGETS]
+        for target in gen_targets:
             should_build = (
                 target in QT_PLUGIN
                 and not a.skip_build
@@ -223,6 +238,11 @@ def run():
 
     if not (a.target or a.all_compatible or a.dry_run):
         parser.error('Choose --target or --all-compatible')
+    if a.target in SUSPENDED_TARGETS:
+        parser.error(
+            f'Target {a.target} is SUSPENDED and excluded from normal deployment. '
+            f'Use `python3 main.py restore --target {a.target}` only for historical recovery.'
+        )
     if a.version:
         if not a.target:
             parser.error('--version needs a single target')
@@ -305,5 +325,5 @@ def run():
 if __name__ == '__main__':
     try:
         run()
-    except (ValueError, OSError, subprocess.CalledProcessError) as e:
+    except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as e:
         raise SystemExit(f'{e}. Check status and restore if interrupted.')
