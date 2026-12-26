@@ -17,7 +17,7 @@ from pathlib import Path
 PLUGIN_ID = 'io.github.krithikmohan.ventura-tokyo-night'
 PLUGIN_DIR_NAME = 'ventura-tokyo-night-jetbrains'
 # Versions previously reported live-verified by the desktop owner.
-RUNTIME_VERIFIED_VERSIONS = frozenset({'0.2.2-experimental'})
+RUNTIME_VERIFIED_VERSIONS = frozenset({'0.2.2-experimental', '0.2.3-experimental'})
 
 
 def _xdg(name, default):
@@ -275,11 +275,20 @@ def select_build_ide(ide_path=None, search_roots=None):
     )
 
 
-def build_plugin(plugin_dir, ide_path=None, search_roots=None):
+def build_plugin(plugin_dir, ide_path=None, search_roots=None, template_script=None):
     """Run build-with-jbr.sh against a local installed IDE (never downloads IDEs/JDKs)."""
     script = Path(plugin_dir) / 'build-with-jbr.sh'
     if not script.is_file():
         raise ValueError(f'Missing {script}; run: python3 main.py generate --target jetbrains-plugin')
+    if template_script is None:
+        candidate = Path(__file__).resolve().parents[1] / 'templates' / 'jetbrains-plugin' / 'build-with-jbr.sh'
+        if candidate.is_file():
+            template_script = candidate
+    if template_script is not None and script.read_bytes() != Path(template_script).read_bytes():
+        raise ValueError(
+            f'Generated build script {script} differs from trusted template {template_script}. '
+            f'Regenerate with: python3 main.py generate --target jetbrains-plugin'
+        )
     target_ide = select_build_ide(ide_path=ide_path, search_roots=search_roots)
     subprocess.run(['sh', str(script), str(target_ide)], check=True)
     zip_path, meta = find_latest_artifact(plugin_dir)

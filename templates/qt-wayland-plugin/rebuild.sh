@@ -2,7 +2,18 @@
 # Rebuild and reinstall the Ventura Tokyo Night Qt6 Wayland decoration plugin
 # after a Qt6 minor/patch upgrade on CachyOS/Arch.
 set -eu
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+# Walk upward from this script's directory to locate the repository root
+# (works from templates/qt-wayland-plugin/, generated/qt6-wayland/src/, or any cwd).
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT="$DIR"
+while [ ! -f "$ROOT/main.py" ]; do
+    PARENT=$(dirname "$ROOT")
+    if [ "$PARENT" = "$ROOT" ]; then
+        echo "ERROR: Could not locate repository root (main.py) above $DIR." >&2
+        exit 1
+    fi
+    ROOT="$PARENT"
+done
 cd "$ROOT"
 
 if ! command -v qmake6 >/dev/null 2>&1 || ! command -v make >/dev/null 2>&1; then

@@ -118,21 +118,22 @@ class JetBrainsDeploymentTests(unittest.TestCase):
         self.assertEqual(jetbrains.plan_plugin_install(ide, z_old, deployment.read), [])
         self.assertEqual(unrelated.read_bytes(), b'keep-me')
 
-        # Upgrade to 0.2.3-experimental removes stale 0.2.2 JAR cleanly and preserves unrelated plugin.
-        z_new = _make_plugin_zip(self.plugin_dir / 'build/distributions/ventura-tokyo-night-jetbrains-0.2.3-experimental.zip', version='0.2.3-experimental')
+        # Upgrade to 0.2.4-experimental removes stale 0.2.2 JAR cleanly and preserves unrelated plugin.
+        z_new = _make_plugin_zip(self.plugin_dir / 'build/distributions/ventura-tokyo-night-jetbrains-0.2.4-experimental.zip', version='0.2.4-experimental')
         changes2 = jetbrains.plan_plugin_install(ide, z_new, deployment.read)
         self.assertTrue(any(new is None for _, _, _, new, _ in changes2))
         deployment.commit(changes2)
         jars = sorted(p.name for p in (plugins_dir / jetbrains.PLUGIN_DIR_NAME / 'lib').glob('*.jar'))
-        self.assertEqual(jars, ['ventura-tokyo-night-jetbrains-0.2.3-experimental.jar'])
+        self.assertEqual(jars, ['ventura-tokyo-night-jetbrains-0.2.4-experimental.jar'])
         self.assertEqual(unrelated.read_bytes(), b'keep-me')
 
-        # Status marks 0.2.3-experimental as unverified until live-checked.
+        # Status marks 0.2.4-experimental as unverified until live-checked (0.2.2 & 0.2.3 are verified).
         st = jetbrains.status(self.plugin_dir)['ides'][0]
-        self.assertEqual(st['installed_version'], '0.2.3-experimental')
+        self.assertEqual(st['installed_version'], '0.2.4-experimental')
         self.assertFalse(st['runtime_verified'])
+        self.assertIn('0.2.3-experimental', jetbrains.RUNTIME_VERIFIED_VERSIONS)
 
-        # Restoring latest journal rolls back 0.2.3 -> 0.2.2 verbatim.
+        # Restoring latest journal rolls back 0.2.4 -> 0.2.2 verbatim.
         deployment.restore()
         jars_after_restore = sorted(p.name for p in (plugins_dir / jetbrains.PLUGIN_DIR_NAME / 'lib').glob('*.jar'))
         self.assertEqual(jars_after_restore, ['ventura-tokyo-night-jetbrains-0.2.2-experimental.jar'])

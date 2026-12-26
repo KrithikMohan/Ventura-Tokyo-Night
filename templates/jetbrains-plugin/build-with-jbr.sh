@@ -32,7 +32,7 @@ GRADLE_BIN="$CACHE_DIR/$VER_DIR/bin/gradle"
 if [ ! -x "$GRADLE_BIN" ]; then
     if [ ! -f "$ZIP_PATH" ]; then
         echo "Downloading $DIST_URL ..."
-        curl -fL --proto '=https' --tlsv1.2 -o "$ZIP_PATH" "$DIST_URL"
+        curl -fL --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 180 --retry 3 --retry-delay 2 -o "$ZIP_PATH" "$DIST_URL"
     fi
     if ! echo "$EXPECTED_SHA  $ZIP_PATH" | sha256sum --check -; then
         rm -f "$ZIP_PATH"
