@@ -2,7 +2,7 @@
 
 An independent [KrithikMohan project](https://github.com/KrithikMohan/Ventura-Tokyo-Night) that reproduces macOS Ventura-inspired window controls and rounded corners using a custom Tokyo Night palette across Linux applications on CachyOS GNOME Wayland.
 
-See [STATUS.md](STATUS.md), [COMPATIBILITY.md](COMPATIBILITY.md), [docs/M3E_SHELL.md](docs/M3E_SHELL.md), [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [docs/TESTING.md](docs/TESTING.md).
+See [STATUS.md](STATUS.md), [COMPATIBILITY.md](COMPATIBILITY.md), [docs/M3E_SHELL.md](docs/M3E_SHELL.md), [docs/ENGINEERING_CLOSEOUT.md](docs/ENGINEERING_CLOSEOUT.md), [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [docs/TESTING.md](docs/TESTING.md).
 
 ## Screenshots
 
@@ -48,13 +48,18 @@ All adapters derive colors, dimensions, spacing, symbols, hover behavior, inacti
 Requires Python 3.10+ (standard library). Building the Qt6 Wayland decoration plugin additionally uses `qmake6`, `make`, `g++`, and Qt6WaylandClient headers.
 
 ```fish
-# 1. Inspect targets, compatibility, and what exists on your machine (read-only)
+# 1. Inspect targets, compatibility, health diagnostics, and what exists on your machine (read-only)
 python3 main.py list-targets
 python3 main.py compatibility
 python3 main.py detect
 python3 main.py status
+python3 main.py doctor -v
 
-# 2. Generate all assets, stylesheets, configs, and compile qt6-wayland plugin
+# 2. Clean clones only: fetch pinned upstream M3E references (verified SHA, no implicit downloads)
+sh tools/fetch_references.sh
+
+# 3. Generate all active assets, stylesheets, configs, and compile qt6-wayland plugin
+#    (legacy gnome-shell-icons and suspended gnome-shell-ext are excluded from --all)
 python3 main.py generate --all
 
 # 3. Validate locally BEFORE modifying anything (read-only)
@@ -110,14 +115,26 @@ python3 main.py apply --target rounding --version 51.4 --dry-run
 
 Add `--auto-detect` to `--all-compatible` to target confirmed **installed** Gecko profiles, VS Code/VSCodium/Cursor User dirs, Obsidian vaults, Chromium flag files, and Flatpak apps (via `flatpak list --app --columns=application`) that already have an existing configuration directory. Leftover config dirs for uninstalled apps are reported separately under `stale` in `python3 main.py detect` and are never targeted or created. No sudo, no package installs, no sandbox weakening, and no automatic app restarts.
 
-## Recovery & safety
+## Recovery, diagnostics & safety
 
-Every modifying `apply` writes a single private timestamped backup journal under `$XDG_STATE_HOME/ventura-tokyo-night/` (default `~/.local/state/ventura-tokyo-night/`). Symlinks and hard-linked files are rejected. Unrelated comments, CSS imports, JSON keys, and GSettings values are preserved. `restore` verifies file contents before rolling back and refuses to overwrite conflicting local edits.
+Every modifying `apply` writes a timestamped backup journal under `$XDG_STATE_HOME/ventura-tokyo-night/` (default `~/.local/state/ventura-tokyo-night/`) and a SHA-256 `.pending.committed` marker once all operations finish. Older pre-Phase-3 journals without markers are classified conservatively by chronological chain proof (`old_j == new_i` → `superseded`) without fabricating markers or deleting history. Individual writes are atomic via `os.replace()`; multi-file commits automatically reverse completed ops on failure without clobbering concurrent user edits.
+
+Run `python3 main.py doctor` (add `--target <id>` or `-v`) for a read-only health check across config/tokens, pinned upstream refs, generated artifacts, SHA-256 / semantic install state, compatibility evidence tiers, reload guidance, and recovery status.
+
+## Developer guide
+
+- **Add a target:** register a `TargetSpec` in [adapters/registry.py](adapters/registry.py), add rendering logic in [adapters/\_\_init\_\_.py](adapters/__init__.py), and add a planner helper in [deployment.py](deployment.py) if it introduces a new family.
+- **Modify tokens:** edit [config.json](config.json) (window-control geometry/behavior/rounding) or [theme/tokens.json](theme/tokens.json) (palette, `shell_palette`, surfaces, Shell geometry), then run `python3 main.py generate --all`.
+- **Edit GNOME Shell CSS / JS:** edit [theme/shell/ventura-overrides.css.in](theme/shell/ventura-overrides.css.in) or [theme/shell/js/semantic-accents.js](theme/shell/js/semantic-accents.js).
+- **Update pinned upstream M3E refs:** update `M3E_REFS` in [theme/m3e/upstream.py](theme/m3e/upstream.py), run `sh tools/fetch_references.sh`, review precondition checks in [theme/m3e/patches.py](theme/m3e/patches.py), and re-run `tests/`.
+- **Rebuild native plugins:** Qt6 via `sh templates/qt-wayland-plugin/rebuild.sh`; JetBrains via `python3 main.py jetbrains build`.
+- **Diagnose / restore:** inspect with `python3 main.py doctor -v`; preview rollback with `python3 main.py restore --dry-run` (or `--target <id>`).
 
 ## Testing
 
 ```fish
 python3 main.py generate --all
 python3 -m unittest discover -s tests -v
-python3 tests/demo.py   # Isolated GTK3 + GTK4 Broadway pixel verification
+python3 tests/test_chromium_sim.py   # Isolated GTK3/GTK4 Chromium simulation & exact C probe
+python3 tests/demo.py                # Isolated GTK3 + GTK4 Broadway pixel verification
 ```

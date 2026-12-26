@@ -5,11 +5,22 @@
 From the repository root run
 
 ```fish
+sh tools/fetch_references.sh          # clean clones only (verified against GitHub)
 python3 main.py generate --all
+python3 main.py doctor -v             # read-only health & recovery diagnostics
 python3 -m unittest discover -s tests -v
+python3 tests/test_chromium_sim.py    # isolated GTK3/GTK4 Chromium simulation & exact C probe
 ```
 
-The suite checks generation and uses temporary directories for installer tests. Optional GtkCssProvider tests load libgtk-3.so.0 and libgtk-4.so.1 in separate processes with no display. Swing compilation uses javac when available. Skips are missing coverage. No GUI or real settings are required.
+The suite covers generation, transaction rollback/chain-proof recovery (`tests/test_phase1_reliability.py`, `tests/test_phase2_architecture.py`, `tests/test_phase3_diagnostics.py`, `tests/test_phase4_quality.py`), `doctor` diagnostics, M3E pruning & GJS lifecycle tests (`battery.js`, `semantic-accents.js`), and temporary-directory installer tests. Optional `GtkCssProvider` tests load `libgtk-3.so.0` and `libgtk-4.so.1` in separate processes with no display.
+
+`test_compile_swing` discovers `javac` once in `Offline.setUpClass()` against the original host environment (preferring `PATH`, falling back to bundled JetBrains Toolbox JBR installations) before `setUp()` isolates `os.environ` and `-J-Duser.home=<temp>`. On the host it passes with JBR 25; in restricted sandboxes without `javac`/JBR access it skips cleanly.
+
+For GNOME Shell CSS checks with the pinned upstream bench tool:
+
+```fish
+python3 references/m3e-gnome/dev/m3e-bench-shell/st_sheet.py generated/gnome-shell/gnome-shell.css
+```
 
 ## Source components
 
