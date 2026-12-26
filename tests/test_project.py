@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -15,10 +16,36 @@ import xml.etree.ElementTree as ET
 import deployment
 import main
 from adapters import render, TARGETS
+from adapters.jetbrains import discover_ides
 from design import assets, config, validate, ROOT
 
 
+def _find_javac():
+    """Resolve an absolute `javac` path from the current environment.
+
+    Prefers `PATH` via `shutil.which('javac')`, falling back to bundled JBR
+    installations returned by `adapters.jetbrains.discover_ides()`.
+    """
+    found = shutil.which('javac')
+    if found:
+        return os.path.abspath(found)
+    for ide in discover_ides():
+        if ide.get('has_jbr'):
+            candidate = Path(ide['ide_path']) / 'jbr' / 'bin' / 'javac'
+            if candidate.is_file():
+                return os.path.abspath(candidate)
+    return None
+
+
 class Offline(unittest.TestCase):
+    _host_javac = None
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Capture the host compiler once before setUp() replaces os.environ.
+        cls._host_javac = _find_javac()
+
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -178,12 +205,60 @@ class Offline(unittest.TestCase):
                 self.cli(*args)
 
     def test_compile_swing(self):
+        if not self._host_javac:
+            self.skipTest('No javac on host PATH or in detected JetBrains JBR installations')
         self.cli('generate','--target','java')
-        try:
-            subprocess.run(['javac','-proc:none','-J-Duser.home='+str(self.root),'Ventura.java','Preview.java'],
-                           cwd=self.out/'java',check=True)
-        except FileNotFoundError:
-            self.skipTest('No compiler in isolated PATH')
+        subprocess.run([self._host_javac,'-proc:none','-J-Duser.home='+str(self.root),'Ventura.java','Preview.java'],
+                       cwd=self.out/'java',check=True)
+
+    def test_javac_discovery_crosses_isolation_boundary(self):
+        # Simulate a host environment with PATH javac, then fallback to bundled JBR,
+        # and confirm setUpClass() captures the absolute path before setUp() clears os.environ.
+        host_home = self.root / 'host_home'
+        path_bin = host_home / 'bin'
+        jbr_bin = host_home / 'data/JetBrains/Toolbox/apps/pycharm/jbr/bin'
+        for d in (path_bin, jbr_bin):
+            d.mkdir(parents=True)
+            for tool in ('java', 'javac'):
+                p = d / tool
+                p.write_text('#!/bin/sh\n', encoding='utf-8')
+                p.chmod(0o755)
+        apps_root = host_home / 'data/JetBrains/Toolbox/apps/pycharm'
+        (apps_root / 'product-info.json').write_text(json.dumps({
+            'name': 'PyCharm',
+            'version': '2026.3',
+            'buildNumber': '263.7307.329',
+            'dataDirectoryName': 'PyCharm2026.3',
+        }), encoding='utf-8')
+
+        # 1. Prefer PATH over bundled JBR when both exist.
+        with patch.dict(os.environ, {
+            'HOME': str(host_home),
+            'XDG_DATA_HOME': str(host_home / 'data'),
+            'PATH': str(path_bin),
+        }, clear=True):
+            self.assertEqual(_find_javac(), os.path.abspath(path_bin / 'javac'))
+
+        # 2. Fall back to JetBrains bundled JBR when PATH has no javac.
+        with patch.dict(os.environ, {
+            'HOME': str(host_home),
+            'XDG_DATA_HOME': str(host_home / 'data'),
+            'PATH': '',
+        }, clear=True):
+            captured = _find_javac()
+            self.assertEqual(captured, os.path.abspath(jbr_bin / 'javac'))
+
+        # 3. Captured absolute path remains usable after setUp() replaces HOME/XDG/PATH.
+        self.assertTrue(os.path.isabs(captured))
+        self.assertTrue(Path(captured).is_file())
+        self.assertEqual(os.environ.get('HOME'), str(self.root))
+        self.assertNotIn('PATH', os.environ)
+        with patch.object(Offline, '_host_javac', captured), patch.object(subprocess, 'run') as mock_run:
+            self.test_compile_swing()
+            cmd = mock_run.call_args.args[0]
+            self.assertEqual(cmd[0], captured)
+            self.assertIn(f'-J-Duser.home={self.root}', cmd)
+            self.assertEqual(mock_run.call_args.kwargs['cwd'], self.out / 'java')
 
     def test_symlink(self):
         self.cli('generate','--target','gtk4')
@@ -208,11 +283,13 @@ class Offline(unittest.TestCase):
             if path.name=='gtk.css':
                 raise OSError('interrupted')
             atomic(path,data,mode)
-        with patch.object(deployment,'atomic',interrupted),self.assertRaises(OSError):
+        with patch.object(deployment,'atomic',interrupted),self.assertRaises(RuntimeError) as ctx:
             self.cli(*args)
-        self.cli('restore')
+        self.assertIsInstance(ctx.exception.__cause__,OSError)
         self.assertFalse(deployment.journals())
         self.assertFalse((self.root/'config/gtk-4.0/ventura-tokyo-night/buttons.css').exists())
+        rolled=list((self.root/'state/ventura-tokyo-night').glob('*.rolledback'))
+        self.assertEqual(len(rolled),1)
 
     def test_rounding_preserves_unrelated_keys(self):
         self.cli('generate','--target','rounding')
